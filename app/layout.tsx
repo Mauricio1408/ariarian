@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import { StoreProvider } from "@/lib/store";
 import { Toaster } from "@/components/ui/overlay";
+import { MotionProvider } from "@/components/ui/motion-provider";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -29,8 +30,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className={`${hanken.variable} font-sans antialiased`}>
         <StoreProvider>
-          {children}
-          <Toaster />
+          <MotionProvider>
+            {children}
+            <Toaster />
+          </MotionProvider>
         </StoreProvider>
       </body>
     </html>

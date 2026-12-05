@@ -10,6 +10,8 @@ export const T = {
   page: { duration: 0.24, ease: EASE },
   overlay: { duration: 0.26, ease: EASE },
   slow: { duration: 0.7, ease: EASE },
+  /** Physical count scanner sweep: one full down-and-up pass. */
+  scan: { duration: 2.4, ease: EASE },
   spring: { type: "spring" as const, stiffness: 520, damping: 38, mass: 0.9 },
   soft: { type: "spring" as const, stiffness: 260, damping: 30 },
 };
