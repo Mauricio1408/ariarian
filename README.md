@@ -19,20 +19,20 @@ Next.js 16 (App Router) · React 19 · Tailwind v4 · Motion · deployed on Verc
 | Area | Figma | In the prototype |
 |---|---|---|
 | Dashboard | `4773:1312` | Live KPIs, four analytic cards; each card **morphs into its drill-down** (shared-layout animation) |
-| Drill-downs | `4677:5946` `4677:6299` `4677:6648` `4677:7197` | Agency split, health donut, attention monitor, warranty chart + filterable breakdown table |
-| Asset Registry | `4773:1889` `4773:2045` | Record table with Category / Status choices, paging, page valuation; a row opens the **split view** panel, *View full record* opens the drawer (admin) or the **read-only record** `4773:2360` (custodian); loading, empty and no-results states |
+| Drill-downs | `4773:1733` `4773:1772` `4773:1811` `4773:1850` | Agency split, health donut, attention monitor, warranty chart + filterable breakdown table |
+| Asset Registry | `4773:1889` (+ Empty `4773:4704`, No Results `4773:5002`, Loading `4773:5300`) | Record table with Category / Status choices, paging, page valuation; a row opens the **split view** panel (kept in code; retired in Figma at `4773:2045`), *View full record* opens the drawer (admin) or the **read-only record** `4773:2360` (custodian); loading, empty and no-results states |
 | Asset Details | `4773:3492` | Drawer with Overview / Service / Value / Documents tabs, generated QR + barcode label |
-| Transfer Asset | `4667:6703` | Custodian swap animation, searchable staff picker, writes audit + notification |
-| Employees | `4666:2315` + tabs | Active / On Leave / Clearance / All, KPI cards, bulk bar, employee drawer |
+| Transfer Asset | `4773:4040` `4773:4374` | Custodian swap animation, searchable staff picker, writes audit + notification |
+| Employees | `4773:5708` `4773:5986` `4773:6174` `4773:6400` | Active / On Leave / Clearance / All, KPI cards, bulk bar, employee drawer |
 | Maintenance | `4773:7115` `4773:7401` | KPI strip, List ↔ Board toggle, **drag cards between stages**, new / edit / cancel work orders with undo |
-| Resolve Issue | `4773:7938` `4773:8021` | Move to storage / Return to service; the first Canon iR2630 confirm hits **Refresh before resolving** — refresh loads the new custodian and keeps the draft |
+| Resolve Issue | `4773:7887` `4773:7970` | Move to storage / Return to service; the first Canon iR2630 confirm hits **Refresh before resolving** — refresh loads the new custodian and keeps the draft |
 | Audit Log | `4773:8059` | Asset **registrations only**, grouped by year with the registering officer; new registrations land here as *Just now*. Transfers, repairs and status changes are not inferred into it |
-| Financial Reports | `4666:3602` | Category / department / date filters recompute every figure; animated line chart |
-| Notifications, Settings | `4666:33123` `4666:33787…` | Filterable panel, mark-as-read; settings tabs with save states |
-| Sign in | `4571:30959` `4571:30785` | Log In, Request Access, Forgot Password / Reset Link Sent / Request Sent modals |
-| Asset modals | Asset Modal Overlays, `4229:14732` | Figma Add / Edit / View Asset, Delete → Successfully Deleted |
-| Popups | `1601:5423` `1601:5422` `1601:5761` `1964:9875` `1903:13802` | Sort, filter, export (Excel/CSV/PDF), department, calendar |
-| Permission denied | `4593:966` | Switch to the custodian role — Financial Reports and Export are restricted |
+| Financial Reports | `4773:8166` | Category / department / date filters recompute every figure; animated line chart |
+| Notifications, Settings | `4773:8362` `4773:8947` `4773:9477` `4773:10003` | Filterable panel, mark-as-read; settings tabs with save states |
+| Sign in | `4809:12942` `4809:13030` `4809:13118` `4809:13273` `4809:13407` | Log In, Request Access, Forgot Password / Reset Link Sent / Request Sent modals |
+| Asset modals | `4829:20566` `4773:2402` `4773:2940` `4809:9468` `4809:9094` `4809:9293` | Figma Add / Edit / View Asset, Delete → Successfully Deleted |
+| Popups | Popovers section `4809:7679` | Sort, filter, export (Excel/CSV/PDF), department, calendar |
+| Permission denied | `4773:10543` | Switch to the custodian role — Financial Reports and Export are restricted |
 | Physical Count | `4773:8205` `4773:8252` `4773:8314` | Phone flow (full-screen below `md`, no sidebar): scan or type a tag → confirm condition → count review and RPCPPE submission |
 | PAR / ICS | `4594:1024` `4596:1014` | Generated from live custody data; ₱50,000 threshold splits PAR and ICS; printable |
 
