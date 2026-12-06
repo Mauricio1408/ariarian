@@ -62,11 +62,11 @@ export function SettingsModal() {
             ))}
           </div>
         ))}
-        <div className="mt-auto card-flat flex items-center gap-3 p-3">
-          <Avatar src={me.avatar} name={me.name} size={32} />
-          <div className="min-w-0">
-            <p className="t-b2s truncate">{me.name}</p>
-            <button className="text-[12px] text-brand-600 hover:underline cursor-pointer" onClick={() => { close(); dispatch({ type: "logout" }); router.replace("/login"); }}>Sign out</button>
+        <div className="mt-auto flex items-center gap-3 p-4 rounded-xl border border-line bg-white">
+          <Avatar src={me.avatar} name={me.name} size={36} />
+          <div className="min-w-0 flex flex-col items-start gap-0.5">
+            <p className="t-b2s leading-5 truncate max-w-full">{me.name}</p>
+            <button className="text-[13px] leading-4 text-brand-600 hover:underline cursor-pointer" onClick={() => { close(); dispatch({ type: "logout" }); router.replace("/login"); }}>Sign out</button>
           </div>
         </div>
       </nav>

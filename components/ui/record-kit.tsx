@@ -26,19 +26,19 @@ export function RecordHeading({ title, sub, right, className }: { title: React.R
 }
 
 export function RecordCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <section className={cn("bg-white border border-rule rounded-[12px] overflow-hidden", className)}>{children}</section>;
+  return <section className={cn("bg-white border border-line rounded-xl overflow-hidden", className)}>{children}</section>;
 }
 
-/** 44px search field with a leading magnifier (Figma "Search records"). */
+/** 36px search field with a leading magnifier (Figma "Search records"). */
 export function RecordSearch({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
   return (
-    <label className={cn("flex items-center gap-1 h-11 px-2 rounded-[8px] border border-rule bg-white transition-[border-color,box-shadow] duration-[120ms] focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--color-brand-100)]", className)}>
-      <Search size={20} strokeWidth={1.75} className="shrink-0 text-ink" />
+    <label className={cn("flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-line bg-white transition-[border-color,box-shadow] duration-[120ms] focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--color-brand-100)]", className)}>
+      <Search size={16} strokeWidth={1.75} className="shrink-0 text-ink-2" />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="flex-1 min-w-0 pl-1 bg-transparent text-[14px] text-ink placeholder:text-n-350 outline-none" />
+        className="flex-1 min-w-0 bg-transparent text-[13px] text-ink placeholder:text-n-350 outline-none" />
       {value && (
         <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="grid place-items-center size-6 rounded-full hover:bg-tint cursor-pointer">
-          <X size={15} />
+          <X size={14} />
         </button>
       )}
     </label>
@@ -46,18 +46,18 @@ export function RecordSearch({ value, onChange, placeholder, className }: { valu
 }
 
 /** "Category ▾" — a Record/Button outline that opens a single-choice popup; "All" clears it. */
-export function ChoiceButton<T extends string>({ label, value, options, onPick, icons, align = "left" }: {
-  label: string; value: T | null; options: readonly T[]; onPick: (v: T | null) => void; icons?: Partial<Record<T | "All", LucideIcon>>; align?: "left" | "right";
+export function ChoiceButton<T extends string>({ label, value, options, onPick, icons, tones, align = "left" }: {
+  label: string; value: T | null; options: readonly T[]; onPick: (v: T | null) => void; icons?: Partial<Record<T | "All", LucideIcon>>; tones?: Partial<Record<T | "All", string>>; align?: "left" | "right";
 }) {
   const [open, setOpen] = useState(false);
   const all = ["All", ...options] as (T | "All")[];
   return (
     <div className="relative">
       <Button variant="record" size="rec" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
-        className={cn(value && "border-brand-500 bg-brand-50")}>
+        className={cn("bg-white border border-line h-9 px-3 rounded-lg text-[13px]", value && "border-brand-500 bg-brand-50")}>
         {value ? <><span className="text-ink-2">{label}:</span> {value}</> : label} <span aria-hidden className="text-[10px] -ml-1">▾</span>
       </Button>
-      <OptionPopup open={open} onClose={() => setOpen(false)} options={all} value={value ?? "All"} icons={icons} align={align}
+      <OptionPopup open={open} onClose={() => setOpen(false)} options={all} value={value ?? "All"} icons={icons} chips={!!tones} tones={tones} label={label} align={align}
         onPick={(v) => onPick(v === "All" ? null : (v as T))} />
     </div>
   );
@@ -69,7 +69,7 @@ export function RecordLabel({ children, strong, className }: { children: React.R
 }
 
 export function RecordDivider({ className }: { className?: string }) {
-  return <div className={cn("h-px w-full bg-rule shrink-0", className)} />;
+  return <div className={cn("h-px w-full bg-line shrink-0", className)} />;
 }
 
 /** "1–10 of 72 assets · 10 per page" · ‹ Page 1 of 8 › */

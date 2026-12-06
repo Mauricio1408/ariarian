@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
-import { ChevronLeft, ClipboardCheck, Flashlight, FlashlightOff, ScanLine, X, Zap, ZapOff } from "lucide-react";
+import { ChevronLeft, ClipboardCheck, Flashlight, FlashlightOff, ScanLine, Smartphone, X, Zap, ZapOff } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { longDate, monthDay } from "@/lib/format";
@@ -107,9 +107,19 @@ function PhysicalCount() {
 
   return (
     <>
-      <div className="hidden md:block"><Topbar crumb="Physical Count" icon={ScanLine} /></div>
-      <main className="md:flex md:justify-center md:py-8">
-        <div className="relative flex flex-col bg-head min-h-dvh md:min-h-[780px] w-full md:w-[390px] md:border md:border-rule md:rounded-[16px] md:overflow-hidden md:shadow-raised">
+      {/* The count is a field task: it runs on phones only. Desktop web keeps the office tools. */}
+      <div className="hidden md:block">
+        <Topbar crumb="Physical Count" icon={ScanLine} />
+        <section className="grid place-items-center min-h-[calc(100vh-80px)] px-6">
+          <div className="max-w-[420px] text-center">
+            <span className="mx-auto grid place-items-center size-12 rounded-xl bg-brand-50 text-brand-700"><Smartphone size={22} strokeWidth={1.75} /></span>
+            <h1 className="t-h4 mt-4">Physical count runs on phones</h1>
+            <p className="t-b2 text-ink-2 mt-2">Custodians scan asset tags on site with their phone. Open AriArian on a phone to start or continue the 2026 count.</p>
+          </div>
+        </section>
+      </div>
+      <main className="md:hidden">
+        <div className="relative flex flex-col bg-head min-h-dvh w-full">
           {/* Count header */}
           <header className="bg-white flex items-center gap-3.5 px-5 py-3 shrink-0">
             {step === "scan" ? (

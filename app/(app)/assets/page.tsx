@@ -8,14 +8,14 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { ASSET_CATEGORY, OPERATIONAL_STATUS } from "@/lib/types";
 import type { Asset, AssetCategory, OperationalStatus } from "@/lib/types";
-import { CATEGORY_ICON } from "@/components/ui/primitives";
+import { CATEGORY_ICON, CATEGORY_TONE } from "@/components/ui/primitives";
 import { formType } from "@/lib/selectors";
 import { php } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
-import { Page } from "@/components/shell/topbar";
+import { Page, PageTitle } from "@/components/shell/topbar";
 import { Button, Skeleton } from "@/components/ui/primitives";
 import { ExportButton, FilterChips, type FilterValue } from "@/components/ui/table";
-import { ChoiceButton, RecordCard, RecordHeading, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
+import { ChoiceButton, RecordCard, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
 import { T } from "@/components/ui/motion";
 import { AssetDrawer } from "@/components/assets/asset-drawer";
 import { AssetReadOnlyModal, AssetSplitPanel } from "@/components/assets/asset-panels";
@@ -96,14 +96,14 @@ function Registry() {
 
   return (
     <>
-      <RecordHeading title="Global Asset Registry"
+      <PageTitle title="Global Asset Registry"
         sub={`${assets.length} total assets · Last updated March 14, 2026`}
-        right={<Button variant="primary" size="rec" onClick={() => setForm({ asset: null })}>Add asset</Button>} />
+        right={<Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setForm({ asset: null })}>Add asset</Button>} />
 
       {/* Search and filters */}
-      <div className="flex items-center gap-3 mt-6">
+      <div className="flex items-center gap-2">
         <RecordSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset name, serial, or tag" className="flex-1" />
-        <ChoiceButton label="Category" value={category} options={ASSET_CATEGORY} icons={CATEGORY_ICON} onPick={(v) => { setCategory(v); setPage(1); }} />
+        <ChoiceButton label="Category" value={category} options={ASSET_CATEGORY} icons={CATEGORY_ICON} tones={CATEGORY_TONE} onPick={(v) => { setCategory(v); setPage(1); }} />
         <ChoiceButton label="Status" value={status} options={OPERATIONAL_STATUS} onPick={(v) => { setStatus(v); setPage(1); }} align="right" />
         <ExportButton record onPick={(f) => exportRows(rows, f)} />
       </div>
@@ -118,7 +118,7 @@ function Registry() {
                 {loading ? (
                   <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.hover}>
                     {Array.from({ length: Math.max(1, Math.min(PER, shown.length || 8)) }).map((_, i) => (
-                      <div key={i} className="flex items-center gap-2.5 h-[60px] px-4 border-b border-rule" style={{ opacity: 1 - i * 0.07 }}>
+                      <div key={i} className="flex items-center gap-2.5 h-[60px] px-4 border-b border-line" style={{ opacity: 1 - i * 0.07 }}>
                         <Skeleton className="size-9 rounded-[8px]" /><Skeleton className="h-3 w-40" />
                         <span className="flex-1" /><Skeleton className="h-6 w-24 rounded-full" /><Skeleton className="h-3 w-16 ml-8" />
                       </div>
@@ -195,7 +195,7 @@ function EmptyState({ q, filtered, total, onClear, onSearchAll, onAdd, onImport 
         <>
           <h3 className="text-[20px] font-semibold text-deep mt-3">No assets registered yet</h3>
           <p className="t-b2 text-ink-2 max-w-[420px] mx-auto mt-1">Register your first asset, or import the procurement CSV to bring an existing inventory in. Every asset needs a custodian before it can be issued a PAR or ICS.</p>
-          <div className="flex justify-center gap-3 mt-5"><Button variant="primary" size="rec" onClick={onAdd}>Add asset</Button><Button variant="record" size="rec" icon={Upload} onClick={onImport}>Import CSV</Button></div>
+          <div className="flex justify-center gap-2 mt-5"><Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={onAdd}>Add asset</Button><Button variant="record" size="rec" className="bg-white border border-line h-9 px-3.5 rounded-lg text-[13px]" icon={Upload} onClick={onImport}>Import CSV</Button></div>
         </>
       ) : (
         <>
@@ -203,7 +203,7 @@ function EmptyState({ q, filtered, total, onClear, onSearchAll, onAdd, onImport 
           <p className="t-b2 text-ink-2 max-w-[440px] mx-auto mt-1">
             {q ? <>“{q}”{filtered ? " with the current filters" : ""} returns nothing.{qMatches.length > 0 && ` ${qMatches.length} of the ${total} assets match “${q}” — ${qMatches.map((a) => a.condition).filter((v, i, xs) => xs.indexOf(v) === i).join(", ")} condition.`}</> : "Try removing a filter to widen the search."}
           </p>
-          <div className="flex justify-center gap-3 mt-5"><Button variant="record" size="rec" onClick={onClear}>Clear filters</Button>{q && filtered && <Button variant="record" size="rec" onClick={onSearchAll}>Search all assets</Button>}</div>
+          <div className="flex justify-center gap-2 mt-5"><Button variant="record" size="rec" className="bg-white border border-line h-9 px-3.5 rounded-lg text-[13px]" onClick={onClear}>Clear filters</Button>{q && filtered && <Button variant="record" size="rec" className="bg-white border border-line h-9 px-3.5 rounded-lg text-[13px]" onClick={onSearchAll}>Search all assets</Button>}</div>
         </>
       )}
     </motion.div>

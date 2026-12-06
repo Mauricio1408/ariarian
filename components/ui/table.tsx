@@ -12,9 +12,9 @@ import { T } from "./motion";
 
 export function SearchBox({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
   return (
-    <label className={cn("group relative flex items-center h-9 rounded-full border border-ink/70 bg-white pl-4 pr-3 transition-[border-color,box-shadow] duration-[120ms] focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--color-brand-100)]", className)}>
+    <label className={cn("group relative flex items-center h-9 rounded-lg border border-line shadow-raised bg-white pl-3.5 pr-3 text-[14px] transition-[border-color,box-shadow] duration-[120ms] focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--color-brand-100)]", className)}>
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="flex-1 min-w-0 bg-transparent text-[16px] text-ink placeholder:text-ink-2 outline-none" />
+        className="flex-1 min-w-0 bg-transparent text-[14px] text-ink placeholder:text-ink-2 outline-none" />
       <AnimatePresence mode="wait" initial={false}>
         {value ? (
           <motion.button key="x" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={T.hover}
@@ -33,7 +33,7 @@ export function SearchBox({ value, onChange, placeholder, className }: { value: 
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
   return (
-    <div className="flex items-center gap-3 text-[16px]">
+    <div className="flex items-center gap-3 text-[14px]">
       <motion.button whileTap={{ scale: 0.94 }} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"
         className="grid place-items-center size-8 rounded-md hover:bg-tint disabled:opacity-30 cursor-pointer disabled:cursor-default"><ArrowLeft size={18} /></motion.button>
       <span className="tnum whitespace-nowrap">Page {page} <span className="text-ink-3 mx-1">|</span> {pages}</span>
@@ -59,7 +59,7 @@ export function SortMenu<K extends string>({ options, value, onChange }: { optio
   const list = options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="relative">
-      <Button variant="gray" iconRight={ChevronsUpDown} onClick={() => { setOpen((o) => !o); setQ(""); }} className={cn(value && "bg-brand-100 text-brand-700 hover:bg-brand-200")}>
+      <Button variant="outline" iconRight={ChevronsUpDown} onClick={() => { setOpen((o) => !o); setQ(""); }} className={cn(value && "bg-brand-100 text-brand-700 hover:bg-brand-200")}>
         Sort
       </Button>
       <Popover open={open} onClose={() => setOpen(false)} className="w-[240px] p-0 rounded-[8px]">
@@ -70,7 +70,7 @@ export function SortMenu<K extends string>({ options, value, onChange }: { optio
             const I = o.icon;
             return (
               <button key={o.key} onClick={() => onChange(on ? (value!.dir === "asc" ? { key: o.key, dir: "desc" } : null) : { key: o.key, dir: "asc" })}
-                className={cn("w-full flex items-center gap-3 h-10 px-4 text-[16px] text-left cursor-pointer transition-colors duration-[120ms]", on ? "text-brand-700 bg-brand-50" : "text-ink hover:bg-tint")}>
+                className={cn("w-full flex items-center gap-3 h-9 px-3 text-[14px] text-left cursor-pointer transition-colors duration-[120ms]", on ? "text-brand-700 bg-brand-50" : "text-ink hover:bg-tint")}>
                 {I && <I size={20} strokeWidth={1.5} />}
                 <span className="flex-1">{o.label}</span>
                 {on && <ArrowDown size={15} className={cn("transition-transform duration-200", value!.dir === "asc" && "rotate-180")} />}
@@ -97,7 +97,7 @@ export function FilterMenu({ groups, value, onChange }: { groups: FilterGroup[];
   };
   return (
     <div className="relative">
-      <Button variant="gray" iconRight={ListFilter} onClick={() => { setOpen((o) => !o); setQ(""); }} className={cn(n && "bg-brand-100 text-brand-700 hover:bg-brand-200")}>
+      <Button variant="outline" iconRight={ListFilter} onClick={() => { setOpen((o) => !o); setQ(""); }} className={cn(n && "bg-brand-100 text-brand-700 hover:bg-brand-200")}>
         Filter
         {n > 0 && <span className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-brand-500 text-white text-[11px] tnum">{n}</span>}
       </Button>
@@ -114,7 +114,7 @@ export function FilterMenu({ groups, value, onChange }: { groups: FilterGroup[];
                 const I = g.icons?.[o];
                 return (
                   <button key={o} onClick={() => toggle(g.key, o)}
-                    className={cn("w-full flex items-center gap-3 h-10 px-4 text-[16px] text-left cursor-pointer transition-colors duration-[120ms]", on ? "bg-brand-50 text-brand-800" : "text-ink hover:bg-tint")}>
+                    className={cn("w-full flex items-center gap-3 h-9 px-3 text-[14px] text-left cursor-pointer transition-colors duration-[120ms]", on ? "bg-brand-50 text-brand-800" : "text-ink hover:bg-tint")}>
                     {I && <I size={20} strokeWidth={1.5} />}
                     <span className="flex-1 truncate">{o}</span>
                     {on ? <Check size={18} strokeWidth={2.4} className="text-brand-500" /> : <Plus size={18} strokeWidth={1.75} className="text-ink" />}
@@ -145,7 +145,7 @@ export function ExportButton({ onPick, record, label = "Export" }: { onPick: (f:
     <div className="relative">
       {record
         ? <Button variant="record" size="rec" onClick={() => setOpen((o) => !o)}>{label}</Button>
-        : <Button variant="dark" iconRight={ArrowDown} onClick={() => setOpen((o) => !o)}>{label}</Button>}
+        : <Button variant="outline" iconRight={ArrowDown} onClick={() => setOpen((o) => !o)}>{label}</Button>}
       <Popover open={open} onClose={() => setOpen(false)} className="min-w-0 w-[110px] p-1 rounded-[6px] bg-[#0b0b0b] border-[#0b0b0b]">
         {items.map(({ f, label, icon }) => (
           <button key={f} onClick={() => { setOpen(false); onPick(f); }}
@@ -186,7 +186,7 @@ export function FilterChips({ value, onChange, extra }: { value: FilterValue; on
 
 export function Th({ icon: I, children, className, small }: { icon?: LucideIcon; children: React.ReactNode; className?: string; small?: boolean }) {
   return (
-    <span className={cn("flex items-center gap-2.5 text-ink-2 whitespace-nowrap", small ? "text-[14px]" : "text-[16px]", className)}>
+    <span className={cn("flex items-center gap-2.5 text-ink-2 whitespace-nowrap", small ? "text-[13px]" : "text-[14px]", className)}>
       {children}{I && <I size={17} strokeWidth={1.75} className="text-ink-2" />}
     </span>
   );

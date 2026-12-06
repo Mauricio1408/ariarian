@@ -37,10 +37,13 @@
   --color-ink: #061111;
   --color-ink-2: #5a6a75;
   --color-ink-3: #8c98a2;
-  --color-line: #e4eaef;
-  --color-tint: #f7f9fa;
+  --color-line: #e6e8eb;
+  --color-tint: #f7f8f9;
   --color-muted: #edf1f4;
-  --color-page: #f5f5f5;
+  --color-page: #f3f4f5;
+  /* Restyle 2026-12: gray canvas with one inset white panel (Plane / incident.io direction) */
+  --color-canvas: #f3f4f5;
+  --color-panel: #ffffff;
   --color-dash: #c9d1d7;
 
   /* Record direction (Final Prototype · Selected Direction 4749:*) */
@@ -83,13 +86,13 @@
   --color-cat-veh-bg: #fff1fd;
   --color-cat-veh: #921980;
   --color-cat-off-bg: #fff6e5;
-  --color-cat-off: #c47f07;
+  --color-cat-off: #8f5b00;
   --color-cat-app-bg: #eeeeee;
   --color-cat-app: #333333;
   --color-cat-sw-bg: #e6f7fe;
   --color-cat-sw: #00506f;
   --color-cat-ess-bg: #efffe9;
-  --color-cat-ess: #3c901e;
+  --color-cat-ess: #2d7115;
   --color-cat-oth-bg: #f2f2f2;
   --color-cat-oth: #333333;
 
@@ -99,16 +102,18 @@
   --color-date-over: #b52509;
 
   /* Elevation radii */
-  --radius-raised: 16px;
-  --radius-flat: 14px;
-  --radius-tinted: 12px;
+  --radius-raised: 12px;
+  --radius-flat: 12px;
+  --radius-tinted: 10px;
+  --radius-panel: 16px;
   --radius-control: 8px;
   --radius-sheet: 24px;
   --radius-pill: 9999px;
 
   /* Effect styles */
-  --shadow-raised: 0 8px 24px -4px rgb(5 18 18 / 0.1);
-  --shadow-overlay: 0 20px 48px -8px rgb(5 18 18 / 0.18);
+  --shadow-raised: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.03);
+  --shadow-panel: 0 1px 2px rgb(16 24 40 / 0.05), 0 0 0 1px rgb(16 24 40 / 0.04);
+  --shadow-overlay: 0 16px 40px -12px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.05);
   --shadow-lift: 0 14px 32px -8px rgb(5 18 18 / 0.16);
 
   /* Chart encodings — severity ramp kept lightness-monotonic */
@@ -125,9 +130,9 @@
   --ease-ariarian: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Shell metrics — 1440 x 1024 viewport */
-  --spacing-sidebar: 308px;
+  --spacing-sidebar: 248px;
   --spacing-sidebar-collapsed: 84px;
-  --spacing-topbar: 84px;
+  --spacing-topbar: 56px;
   --spacing-row: 48px;
   --spacing-row-head: 40px;
 
@@ -178,7 +183,7 @@ body {
   .t-b3  { font-size: 12px; font-weight: 400; line-height: 1.40; }
   .t-l1  { font-size: 12px; font-weight: 600; line-height: 1.30; letter-spacing: 0.06em; text-transform: uppercase; }
 
-  .card-raised { background: #fff; border-radius: var(--radius-raised); box-shadow: var(--shadow-raised); }
+  .card-raised { background: #fff; border-radius: var(--radius-raised); border: 1px solid var(--color-line); box-shadow: var(--shadow-raised); }
   .card-flat   { background: #fff; border-radius: var(--radius-flat); border: 1px solid var(--color-line); }
   .card-tinted { background: var(--color-tint); border-radius: var(--radius-tinted); }
 
@@ -192,6 +197,11 @@ body {
     border-radius: 6px;
   }
 
+  /* Segmented / pill tabs (Plane, incident.io) */
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-muted); }
+  .seg-item { height: 30px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--color-ink-2); }
+  .seg-item[aria-selected="true"], .seg-item[data-on="true"] { background: #fff; color: var(--color-ink); box-shadow: var(--shadow-raised); }
+
   .tnum { font-variant-numeric: tabular-nums; }
 
   /* Slim overlay scrollbars — modals, drawers, panels. */
@@ -200,7 +210,8 @@ body {
   .scroll-slim::-webkit-scrollbar-thumb { background: #c9d1d7; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
   .scroll-slim::-webkit-scrollbar-track { background: transparent; }
   .focus-ring { outline: none; }
-  .focus-ring:focus-visible { box-shadow: 0 0 0 3px var(--color-brand-200); }
+  /* outline, not box-shadow: shadow and ring utilities must not erase the focus indicator */
+  .focus-ring:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 }
 
 ::selection { background: var(--color-brand-100); }

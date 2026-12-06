@@ -13,11 +13,11 @@ import { daysOpen, isOverdue, openOrders } from "@/lib/selectors";
 import { deadline, DATE_TIER_CLASS, php } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
 import type { ExportFormat } from "@/lib/export";
-import { Page } from "@/components/shell/topbar";
+import { Page, PageTitle } from "@/components/shell/topbar";
 import { Button, CountUp, IconButton, Thumb } from "@/components/ui/primitives";
 import { MenuItem, Popover } from "@/components/ui/overlay";
 import { ExportButton, FilterChips, SearchBox, rowMotion, type FilterValue } from "@/components/ui/table";
-import { ChoiceButton, RecordCard, RecordHeading, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
+import { ChoiceButton, RecordCard, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
 import { T } from "@/components/ui/motion";
 import { OP_TONE, StatusPill } from "@/components/assets/record";
 import { ProblemChip } from "@/components/maintenance/problem-chip";
@@ -35,11 +35,11 @@ export default function MaintenancePage() {
 
 function Toggle({ mode, onChange }: { mode: "board" | "list"; onChange: (m: "board" | "list") => void }) {
   return (
-    <div className="relative flex h-9 rounded-md border border-line bg-white overflow-hidden">
+    <div className="seg" role="group" aria-label="View">
       {(["board", "list"] as const).map((m) => (
-        <button key={m} onClick={() => onChange(m)} className={cn("relative w-[61px] text-[13px] capitalize cursor-pointer", mode === m ? "text-brand-800" : "text-ink hover:bg-tint")}>
-          {mode === m && <motion.span layoutId="mode-toggle" transition={T.spring} className="absolute inset-0 bg-brand-100" />}
-          <span className="relative">{m}</span>
+        <button key={m} type="button" aria-pressed={mode === m} data-on={mode === m ? "true" : undefined} onClick={() => onChange(m)}
+          className="seg-item capitalize cursor-pointer focus-ring transition-colors duration-[120ms]">
+          {m}
         </button>
       ))}
     </div>
@@ -125,10 +125,10 @@ function Maintenance() {
       <AnimatePresence mode="wait" initial={false}>
         {mode === "list" ? (
           <motion.div key="list" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={T.page}>
-            <RecordHeading title="Maintenance Queue" sub="March 14, 2026 · Review issues and monitor ongoing work"
-              right={<><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" onClick={() => setWoModal({ editing: null })}>New work order</Button></>} />
-            <div className="mt-6">{kpis}</div>
-            <div className="flex items-center gap-3 mt-6">
+            <PageTitle title="Maintenance Queue" sub="March 14, 2026 · Review issues and monitor ongoing work"
+              right={<div className="flex items-center gap-2"><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setWoModal({ editing: null })}>New work order</Button></div>} />
+            <div>{kpis}</div>
+            <div className="flex items-center gap-2 mt-6">
               <RecordSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset, technician, or work order" className="flex-1" />
               <ChoiceButton label="Problem" value={(filters.problem?.[0] as ProblemType) ?? null} options={PROBLEM_TYPE} onPick={(v) => { setFilters((f) => ({ ...f, problem: v ? [v] : [] })); setPage(1); }} />
               <ChoiceButton label="Priority" value={(filters.priority?.[0] as Priority) ?? null} options={PRIORITY} onPick={(v) => { setFilters((f) => ({ ...f, priority: v ? [v] : [] })); setPage(1); }} align="right" />
@@ -154,7 +154,7 @@ function Maintenance() {
                     const d = deadline(w.promisedOn);
                     return (
                       <motion.div key={w.id} {...rowMotion(i)} onClick={() => setParam("resolve", w.id)}
-                        className="group flex items-center h-[60px] px-4 border-b border-rule bg-white cursor-pointer transition-colors duration-[120ms] hover:bg-tint">
+                        className="group flex items-center h-[60px] px-4 border-b border-line bg-white cursor-pointer transition-colors duration-[120ms] hover:bg-tint">
                         <span className="flex-1 min-w-0 flex items-center gap-2.5 pr-3">
                           <Thumb src={a.photo} category={a.category} size={36} className="rounded-[8px]" />
                           <span className="min-w-0 flex flex-col gap-0.5 leading-[1.4]">
@@ -187,23 +187,20 @@ function Maintenance() {
           </motion.div>
         ) : (
           <motion.div key="board" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={T.page}>
-            <div className="flex items-start mb-6">
-              <div><h1 className="t-h1">Maintenance</h1><p className="t-b2 text-ink-2 mt-0.5">Work orders across {state.assets.length} assets. Drag a card to change its stage.</p></div>
-              <Button variant="primary" size="lg" iconRight={Plus} className="ml-auto mt-1" onClick={() => setWoModal({ editing: null })}>New Work Order</Button>
-            </div>
+            <PageTitle title="Maintenance" sub={<>Work orders across {state.assets.length} assets. Drag a card to change its stage.</>}
+              right={<div className="flex items-center gap-2"><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" iconRight={Plus} className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setWoModal({ editing: null })}>New Work Order</Button></div>} />
             {kpis}
-            <div className="flex items-center gap-3 mt-5">
+            <div className="flex items-center gap-2 mt-5">
               <SearchBox value={q} onChange={setQ} placeholder="Search work orders, assets, or technicians" className="w-[440px]" />
-              <div className="ml-auto flex items-center gap-3">
+              <div className="ml-auto flex items-center gap-2">
                 {([["office", "Office", [...OFFICES]], ["priority", "Priority", [...PRIORITY]], ["technician", "Technician", technicians]] as [string, string, string[]][]).map(([k, l, opts]) => (
                   <div key={k} className="relative">
-                    <Button className={cn((filters[k]?.length ?? 0) > 0 && "border-brand-300 bg-brand-50")} onClick={() => setMenu(menu === k ? null : k)}>{l}{(filters[k]?.length ?? 0) > 0 && <span className="text-brand-600 tnum">· {filters[k].length}</span>}<ChevronDown size={14} /></Button>
+                    <Button className={cn("h-9 rounded-lg text-[13px]", (filters[k]?.length ?? 0) > 0 && "border-brand-300 bg-brand-50")} onClick={() => setMenu(menu === k ? null : k)}>{l}{(filters[k]?.length ?? 0) > 0 && <span className="text-brand-600 tnum">· {filters[k].length}</span>}<ChevronDown size={14} /></Button>
                     <Popover open={menu === k} onClose={() => setMenu(null)}>
                       {opts.map((o) => <MenuItem key={o} active={filters[k]?.includes(o)} onClick={() => setFilters((f) => ({ ...f, [k]: f[k]?.includes(o) ? f[k].filter((x) => x !== o) : [...(f[k] ?? []), o] }))}>{o}</MenuItem>)}
                     </Popover>
                   </div>
                 ))}
-                <Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} />
               </div>
             </div>
             <FilterChips value={filters} onChange={setFilters} />

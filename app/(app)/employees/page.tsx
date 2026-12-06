@@ -12,7 +12,7 @@ import { OFFICES } from "@/lib/seed";
 import { php } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
 import { Page, PageTitle } from "@/components/shell/topbar";
-import { Avatar, Button, Checkbox, CountUp, Pill, Tabs } from "@/components/ui/primitives";
+import { Avatar, Button, Checkbox, CountUp, Pill } from "@/components/ui/primitives";
 import { ResizableHeader, TableScroll, useColumns } from "@/components/ui/columns";
 import { FIELD_ICON as F } from "@/lib/field-icons";
 import { ExportButton, FilterChips, FilterMenu, Pager, SearchBox, SortMenu, Th, rowMotion, type FilterValue } from "@/components/ui/table";
@@ -116,18 +116,35 @@ function Employees() {
         <KpiCard i={3} label="Pending Clearance" tone="bad" value={<CountUp value={clearance.length} />} delta={`${pastDeadline} past deadline`} onClick={() => setParam("tab", "Clearance")} active={tab === "Clearance"} />
       </div>
 
-      <div className="mt-6 border-b border-line">
-        <Tabs id="emp-tabs" value={tab} onChange={(k) => { setParam("tab", k === "Active" ? null : k); setPage(1); setSelected(new Set()); }}
-          tabs={(["Active", "On Leave", "Clearance", "All"] as TabKey[]).map((k) => ({ key: k, label: k, count: counts[k] }))} />
+      <div className="mt-6">
+        <div role="tablist" className="seg">
+          {(["Active", "On Leave", "Clearance", "All"] as TabKey[]).map((k) => {
+            const active = tab === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-on={active ? "true" : undefined}
+                onClick={() => { setParam("tab", k === "Active" ? null : k); setPage(1); setSelected(new Set()); }}
+                className="seg-item inline-flex items-center gap-1.5 cursor-pointer focus-ring transition-colors duration-[120ms]"
+              >
+                <span>{k}</span>
+                <span className={cn("tnum text-[11px] rounded-full px-1.5 min-w-[20px] h-[18px] grid place-items-center", active ? "bg-muted text-ink" : "text-ink-2")}>{counts[k]}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="flex items-center gap-4 mt-5">
+      <div className="flex items-center gap-2 mt-5">
         <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by name, employee ID, or office" className="w-[440px]" />
-        <div className="ml-6"><Pager page={p} pages={pages} onPage={setPage} /></div>
-        <div className="ml-auto flex items-center gap-[18px]">
+        <div className="ml-2"><Pager page={p} pages={pages} onPage={setPage} /></div>
+        <div className="ml-auto flex items-center gap-2">
           <SortMenu value={sort} onChange={setSort} options={[{ key: "name", label: "Name", icon: User }, { key: "office", label: "Office", icon: Folder }, { key: "assets", label: "Assets held", icon: Box }, { key: "value", label: "Accountable", icon: PhilippinePeso }]} />
           <FilterMenu value={filters} onChange={(v) => { setFilters(v); setPage(1); }} groups={[{ key: "office", label: "Office", options: [...OFFICES] }, { key: "holding", label: "Custody", options: ["Holds assets", "No assets"] }]} />
-          <Button variant="primary" iconRight={Plus} onClick={() => setForm({ e: null })}>Add Employee</Button>
+          <Button variant="primary" iconRight={Plus} className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setForm({ e: null })}>Add Employee</Button>
           <ExportButton onPick={(fmt) => doExport("employees.csv", ["Employee ID", "Name", "Position", "Office", "Assets", "Accountable", "Status"], rows.map((e) => [e.id, e.name, e.position, e.office, stats.get(e.id)?.n ?? 0, stats.get(e.id)?.v ?? 0, e.status]), fmt)} />
         </div>
       </div>
@@ -143,9 +160,9 @@ function Employees() {
         )}
       </AnimatePresence>
 
-      <section className="card-raised mt-5 overflow-hidden">
+      <section className="bg-white border border-line rounded-xl overflow-hidden mt-5">
         <TableScroll>
-        <ResizableHeader cols={cols} className="h-[60px] px-5 dash-b">
+        <ResizableHeader cols={cols} className="h-[60px] px-5 border-b border-line">
           <Checkbox checked={allOnPage} indeterminate={!allOnPage && shown.some((e) => selected.has(e.id))} label="Select page"
             onChange={() => setSelected((s) => { const n = new Set(s); shown.forEach((e) => (allOnPage ? n.delete(e.id) : n.add(e.id))); return n; })} />
           <Th icon={F.person}>Employee</Th><Th icon={F.employeeId}>Employee ID</Th><Th icon={F.position}>Position</Th><Th icon={F.office}>Office</Th>
@@ -163,12 +180,12 @@ function Employees() {
                   className={cn("group grid items-center h-[73px] px-5 border-b border-line cursor-pointer transition-colors duration-[120ms]", sel ? "bg-brand-50" : "hover:bg-tint")}>
                   <Checkbox checked={sel} label={`Select ${e.name}`} onChange={() => setSelected((x) => { const n = new Set(x); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n; })} />
                   <span className="flex items-center gap-3 min-w-0"><Avatar src={e.avatar} name={e.name} size={32} />
-                    <span className="min-w-0"><span className="block text-[15px] truncate">{e.name}</span><span className="block t-b3 text-ink-2 truncate">{e.email}</span></span></span>
-                  <span className="text-[15px] tnum">{e.id}</span>
-                  <span className="text-[15px] pr-2 leading-tight">{e.position}</span>
-                  <span className="text-[15px] pr-2">DOST {e.office}</span>
-                  <span className="text-[15px] text-right tnum">{s?.n ?? 0}</span>
-                  <span className="text-[15px] text-right tnum">{php(s?.v ?? 0)}</span>
+                    <span className="min-w-0"><span className="block text-[14px] truncate">{e.name}</span><span className="block t-b3 text-ink-2 truncate">{e.email}</span></span></span>
+                  <span className="text-[14px] tnum">{e.id}</span>
+                  <span className="text-[14px] pr-2 leading-tight">{e.position}</span>
+                  <span className="text-[14px] pr-2">DOST {e.office}</span>
+                  <span className="text-[14px] text-right tnum">{s?.n ?? 0}</span>
+                  <span className="text-[14px] text-right tnum">{php(s?.v ?? 0)}</span>
                   <span className="flex justify-end items-center gap-1">
                     <Pill tone={e.status === "Active" ? "good" : e.status === "Clearance" ? "bad" : "warn"}>{e.status}</Pill>
                     <MoreHorizontal size={16} className="text-ink-3 opacity-0 group-hover:opacity-100 transition-opacity" />
