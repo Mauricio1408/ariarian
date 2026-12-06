@@ -133,6 +133,8 @@ export interface Settings {
   requirePhoto: boolean;
   notify: Record<string, { app: boolean; email: boolean }>;
   digest: string;
+  /** true = always reduce motion. Missing/false = follow the OS setting. */
+  reduceMotion?: boolean;
   profile: { name: string; email: string; office: string; position: string; division: string };
 }
 

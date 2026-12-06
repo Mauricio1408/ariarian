@@ -26,7 +26,10 @@ export function overview(d: Dataset) {
   const open = openOrders(d);
   const total = d.assets.reduce((s, a) => s + a.cost, 0);
   const qtr = d.assets.filter((a) => a.acquiredOn >= "2026-01-01").reduce((s, a) => s + a.cost, 0);
-  const poor = d.assets.filter((a) => a.condition === "Poor").length;
+  const poorAssets = d.assets.filter((a) => a.condition === "Poor");
+  const recentWoAssets = new Set(
+    d.workOrders.filter((w) => w.reportedOn >= "2026-02-14").map((w) => w.assetId),
+  );
   const weekAgo = "2026-03-07";
   return {
     total,
@@ -36,8 +39,8 @@ export function overview(d: Dataset) {
     reported: open.filter((w) => w.stage === "reported").length,
     inRepair: open.filter((w) => w.stage === "in_repair").length,
     overdue: open.filter(isOverdue).length,
-    critical: poor,
-    criticalSinceFeb: 4,
+    critical: poorAssets.length,
+    criticalSinceFeb: poorAssets.filter((a) => recentWoAssets.has(a.id)).length,
     lapsingThisYear: d.assets.filter((a) => warrantyActive(a) && a.warrantyEnd.startsWith("2026")).length,
   };
 }

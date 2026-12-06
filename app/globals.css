@@ -216,3 +216,9 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Settings → Interface motion off: same rules, regardless of the OS. */
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

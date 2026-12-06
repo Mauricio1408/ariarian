@@ -13,21 +13,18 @@ import { formType } from "@/lib/selectors";
 import { php } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
 import { Page } from "@/components/shell/topbar";
-import { Button, Skeleton, Thumb } from "@/components/ui/primitives";
+import { Button, Skeleton } from "@/components/ui/primitives";
 import { ExportButton, FilterChips, type FilterValue } from "@/components/ui/table";
 import { ChoiceButton, RecordCard, RecordHeading, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
 import { T } from "@/components/ui/motion";
 import { AssetDrawer } from "@/components/assets/asset-drawer";
 import { AssetReadOnlyModal, AssetSplitPanel } from "@/components/assets/asset-panels";
-import { OP_TONE, StatusPill } from "@/components/assets/record";
+import { RegistryHeader, RegistryRows } from "@/components/assets/registry-table";
 import { TransferModal } from "@/components/assets/transfer-modal";
 import { AssetFormModal, DeleteAssetFlow } from "@/components/assets/asset-form-modal";
 import type { ExportFormat } from "@/lib/export";
 
 const PER = 10;
-// Column widths from Figma 4773:1908 (list) and 4773:2065 (split view).
-const LIST_COLS = [108, 168, 150, 130, 72] as const;
-const SPLIT_COLS = [110, 80] as const;
 
 export default function AssetsPage() {
   return (
@@ -115,24 +112,11 @@ function Registry() {
       <div className="flex gap-3 items-start mt-6">
         <div className="flex-1 min-w-0 flex flex-col gap-3">
           <RecordCard>
-            {/* Column labels */}
-            <div className="flex items-center h-[42px] px-4 bg-head text-[12px] leading-[1.4] text-ink-2">
-              <span className="flex-1 min-w-0">Asset</span>
-              {split ? (
-                <><span style={{ width: SPLIT_COLS[0] }}>Status</span><span style={{ width: SPLIT_COLS[1] }}>Condition</span></>
-              ) : (
-                <>
-                  <span style={{ width: LIST_COLS[0] }}>Category</span><span style={{ width: LIST_COLS[1] }}>Serial ID</span>
-                  <span style={{ width: LIST_COLS[2] }}>Operational status</span><span style={{ width: LIST_COLS[3] }}>Physical condition</span>
-                  <span style={{ width: LIST_COLS[4] }}>Action</span>
-                </>
-              )}
-            </div>
-
+            <RegistryHeader split={split} />
             <div className="relative min-h-[240px]">
               <AnimatePresence mode="wait" initial={false}>
                 {loading ? (
-                  <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
+                  <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.hover}>
                     {Array.from({ length: Math.max(1, Math.min(PER, shown.length || 8)) }).map((_, i) => (
                       <div key={i} className="flex items-center gap-2.5 h-[60px] px-4 border-b border-rule" style={{ opacity: 1 - i * 0.07 }}>
                         <Skeleton className="size-9 rounded-[8px]" /><Skeleton className="h-3 w-40" />
@@ -141,44 +125,21 @@ function Registry() {
                     ))}
                   </motion.div>
                 ) : shown.length === 0 ? (
-                  <EmptyState key="empty" q={q} filtered={!!category || !!status || Object.values(extra).some((v) => v.length)} total={assets.length}
-                    onClear={clearAll} onSearchAll={() => { setCategory(null); setStatus(null); setExtra({}); }} onAdd={() => setForm({ asset: null })}
-                    onImport={() => { dispatch({ type: "registryEmpty", on: false }); toast({ title: "Imported procurement CSV", body: `${state.assets.length} assets restored`, tone: "good" }); load(700); }} />
+                  <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.hover}>
+                    <EmptyState q={q} filtered={!!category || !!status || Object.values(extra).some((v) => v.length)} total={assets.length}
+                      onClear={clearAll} onSearchAll={() => { setCategory(null); setStatus(null); setExtra({}); }} onAdd={() => setForm({ asset: null })}
+                      onImport={() => { dispatch({ type: "registryEmpty", on: false }); toast({ title: "Imported procurement CSV", body: `${state.assets.length} assets restored`, tone: "good" }); load(700); }} />
+                  </motion.div>
                 ) : (
-                  <motion.div key={`page-${p}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-                    {shown.map((a) => {
-                      const sel = selectedId === a.id;
-                      return (
-                        <div key={a.id} role="button" tabIndex={0} aria-pressed={sel}
-                          onClick={() => setParam("selected", sel ? null : a.id)}
-                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setParam("selected", sel ? null : a.id); } }}
-                          className={cn("flex items-center h-[60px] px-4 border-b border-rule cursor-pointer outline-none transition-colors duration-[120ms] focus-visible:bg-brand-50",
-                            sel ? "bg-pick shadow-[inset_3px_0_0_var(--color-brand-500)]" : "bg-white hover:bg-tint", flash === a.id && "bg-good-soft/50")}>
-                          <span className="flex-1 min-w-0 flex items-center gap-2.5 pr-3">
-                            <Thumb src={a.photo} category={a.category} size={36} className="rounded-[8px]" />
-                            <span className="min-w-0 flex flex-col gap-0.5 leading-[1.4]">
-                              <span className="text-[14px] font-medium text-deep truncate">{a.name}</span>
-                              {split && <span className="text-[12px] text-ink-2 truncate">{a.serial}</span>}
-                            </span>
-                          </span>
-                          {split ? (
-                            <>
-                              <span style={{ width: SPLIT_COLS[0] }}><StatusPill size="sm" tone={OP_TONE[a.operational]}>{a.operational}</StatusPill></span>
-                              <span style={{ width: SPLIT_COLS[1] }} className="text-[12px] text-deep">{a.condition}</span>
-                            </>
-                          ) : (
-                            <>
-                              <span style={{ width: LIST_COLS[0] }} className="px-4 text-[14px] text-n-600 truncate">{a.category}</span>
-                              <span style={{ width: LIST_COLS[1] }} className="px-4 text-[14px] text-n-600 truncate">{a.serial}</span>
-                              <span style={{ width: LIST_COLS[2] }}><StatusPill size="sm" tone={OP_TONE[a.operational]}>{a.operational}</StatusPill></span>
-                              <span style={{ width: LIST_COLS[3] }} className="text-[14px] text-deep">{a.condition}</span>
-                              <button type="button" style={{ width: LIST_COLS[4] }} onClick={(e) => { e.stopPropagation(); setParam("asset", a.id); }}
-                                className="text-left text-[14px] font-medium text-brand-700 hover:text-brand-800 hover:underline underline-offset-2 cursor-pointer">View →</button>
-                            </>
-                          )}
-                        </div>
-                      );
-                    })}
+                  <motion.div key={`page-${p}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.hover}>
+                    <RegistryRows
+                      assets={shown}
+                      split={split}
+                      selectedId={selectedId}
+                      onSelect={(id) => setParam("selected", selectedId === id ? null : id)}
+                      onView={(id) => setParam("asset", id)}
+                      flash={flash}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>

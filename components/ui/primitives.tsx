@@ -1,12 +1,12 @@
 "use client";
 
-import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useReducedMotionConfig, useTransform } from "motion/react";
 import { forwardRef, useEffect, useId, useRef } from "react";
 import { Box, Check, Heart, Monitor, Server, Truck, Tv, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AssetCategory, OperationalStatus, Priority } from "@/lib/types";
-import { T } from "./motion";
+import { EASE, T } from "./motion";
 
 /* ── Button ───────────────────────────────────────────────────── */
 type Variant = "primary" | "dark" | "gray" | "outline" | "record" | "ghost" | "soft" | "danger-soft" | "success" | "link";
@@ -197,14 +197,15 @@ export function CountUp({ value, format = (n: number) => Math.round(n).toLocaleS
   const mv = useMotionValue(0);
   const text = useTransform(mv, format);
   const first = useRef(true);
+  const reduced = useReducedMotionConfig();
   useEffect(() => {
-    // A hidden tab pauses requestAnimationFrame — land on the value instead of stalling at 0.
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") { mv.set(value); first.current = false; return; }
+    // Reduced motion, or a hidden tab (rAF paused): land on the value instead of tweening.
+    if (reduced || (typeof document !== "undefined" && document.visibilityState === "hidden")) { mv.set(value); first.current = false; return; }
     if (!inView) return;
-    const c = animate(mv, value, { duration: first.current ? duration : 0.6, ease: [0.32, 0.72, 0, 1] });
+    const c = animate(mv, value, { duration: first.current ? duration : T.slow.duration, ease: EASE });
     first.current = false;
     return c.stop;
-  }, [value, inView, mv, duration]);
+  }, [value, inView, mv, duration, reduced]);
   return <motion.span ref={ref} className={cn("tnum", className)}>{text}</motion.span>;
 }
 

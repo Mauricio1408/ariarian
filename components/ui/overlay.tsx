@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { T } from "./motion";
+import { useFocusTrap } from "./use-focus-trap";
 
 /**
  * Scroll lock, reference-counted. Overlays stack (drawer → transfer modal) and close in any
@@ -62,19 +63,21 @@ export function Modal({ open, onClose, children, className, label, shake }: {
   open: boolean; onClose: () => void; children: React.ReactNode; className?: string; label: string; shake?: number;
 }) {
   useEscape(open, onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, dialogRef);
   const controls = useAnimationControls();
   useEffect(() => {
-    if (shake) controls.start({ x: [0, -9, 8, -5, 3, 0], transition: { duration: 0.42, ease: [0.32, 0.72, 0, 1] } });
+    if (shake) controls.start({ x: [0, -9, 8, -5, 3, 0], transition: T.shake });
   }, [shake, controls]);
   return (
     <Portal>
       <AnimatePresence>
         {open && (
-          <>
+          <Fragment key="modal">
             <Scrim onClick={onClose} z="z-[55]" />
             <div className="fixed inset-0 z-[60] grid place-items-center p-6 pointer-events-none">
-              <motion.div role="dialog" aria-modal aria-label={label}
-                className="pointer-events-auto"
+              <motion.div ref={dialogRef} role="dialog" aria-modal aria-label={label}
+                className="pointer-events-auto outline-none"
                 initial={{ opacity: 0, scale: 0.96, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98, y: 6, transition: { duration: 0.16 } }}
@@ -84,7 +87,7 @@ export function Modal({ open, onClose, children, className, label, shake }: {
                 </motion.div>
               </motion.div>
             </div>
-          </>
+          </Fragment>
         )}
       </AnimatePresence>
     </Portal>
@@ -95,20 +98,22 @@ export function Drawer({ open, onClose, children, width = 480, label, className 
   open: boolean; onClose: () => void; children: React.ReactNode; width?: number; label: string; className?: string;
 }) {
   useEscape(open, onClose);
+  const dialogRef = useRef<HTMLElement>(null);
+  useFocusTrap(open, dialogRef);
   return (
     <Portal>
       <AnimatePresence>
         {open && (
-          <>
+          <Fragment key="drawer">
             <Scrim onClick={onClose} />
-            <motion.aside role="dialog" aria-modal aria-label={label}
-              className={cn("fixed top-0 right-0 bottom-0 z-50 bg-white shadow-overlay flex flex-col", className)}
+            <motion.aside ref={dialogRef} role="dialog" aria-modal aria-label={label}
+              className={cn("outline-none fixed top-0 right-0 bottom-0 z-50 bg-white shadow-overlay flex flex-col", className)}
               style={{ width }}
-              initial={{ x: width + 40 }} animate={{ x: 0 }} exit={{ x: width + 40, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
-              transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}>
+              initial={{ x: width + 40 }} animate={{ x: 0 }} exit={{ x: width + 40, transition: T.drawerOut }}
+              transition={T.drawerIn}>
               {children}
             </motion.aside>
-          </>
+          </Fragment>
         )}
       </AnimatePresence>
     </Portal>
@@ -153,7 +158,7 @@ export function Popover({ open, onClose, children, className, align = "right" }:
 export function MenuItem({ children, active, onClick, icon }: { children: React.ReactNode; active?: boolean; onClick: () => void; icon?: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={cn("w-full flex items-center gap-2.5 text-left px-3 h-9 rounded-lg t-b2 cursor-pointer transition-colors duration-[120ms]",
+      className={cn("w-full flex items-center gap-2.5 text-left px-3 h-9 rounded-lg t-b2 cursor-pointer transition-colors duration-(--dur-hover) focus-ring",
         active ? "bg-brand-100 text-brand-800 font-medium" : "text-ink hover:bg-tint")}>
       {icon}{children}
     </button>
@@ -164,7 +169,7 @@ export function MenuItem({ children, active, onClick, icon }: { children: React.
 export function Toaster() {
   const { toasts, dismissToast } = useStore();
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 pointer-events-none no-print">
+    <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 pointer-events-none no-print">
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const I = t.tone === "bad" ? TriangleAlert : t.tone === "good" ? CheckCircle2 : Info;

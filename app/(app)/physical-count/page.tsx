@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { ChevronLeft, ClipboardCheck, Flashlight, FlashlightOff, ScanLine, X, Zap, ZapOff } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -51,6 +51,7 @@ function PhysicalCount() {
   const [current, setCurrent] = useState<Asset | null>(null);
   const [condition, setCondition] = useState<PhysicalCondition>("Excellent");
   const [flash, setFlash] = useState(false);
+  const reduced = useReducedMotionConfig();
   const [manual, setManual] = useState<string | null>(null);
   const [manualError, setManualError] = useState(false);
   const [showMissing, setShowMissing] = useState(false);
@@ -147,7 +148,10 @@ function PhysicalCount() {
                     <button type="button" onClick={scan} aria-label={queue[0] ? `Scan tag (simulates ${queue[0].name})` : "Nothing left to scan"}
                       className={cn("relative grid place-items-center w-[260px] h-[174px] rounded-[14px] border-[3px] border-brand-500 cursor-pointer overflow-hidden transition-shadow", flash && "shadow-[0_0_40px_rgb(255_255_255/0.25)_inset]")}>
                       <ScanLine size={40} strokeWidth={1.5} className="text-scan-ink" />
-                      <motion.span aria-hidden className="absolute inset-x-4 h-px bg-brand-400/80" animate={{ top: ["18%", "82%", "18%"] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }} />
+                      {/* Transform only: animating `top` forced a layout every frame. Reduced motion parks it mid-frame. */}
+                      <motion.span aria-hidden className="absolute inset-x-4 top-0 h-px bg-brand-400/80 will-change-transform"
+                        initial={false} animate={reduced ? { y: 86 } : { y: [31, 142, 31] }}
+                        transition={reduced ? { duration: 0 } : { ...T.scan, repeat: Infinity }} />
                     </button>
                     <div className="w-full text-center flex flex-col gap-2">
                       <p className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-white">Point at the asset tag</p>

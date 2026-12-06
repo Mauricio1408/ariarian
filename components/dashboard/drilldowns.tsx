@@ -9,8 +9,9 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AS_OF } from "@/lib/types";
 import type { PhysicalCondition } from "@/lib/types";
-import { ageMonths, byKey, openOrders, warrantyActive, warrantyByYear } from "@/lib/selectors";
-import { monthDay, php, phpShort, shortDate } from "@/lib/format";
+import { byKey, openOrders, warrantyActive, warrantyByYear } from "@/lib/selectors";
+import { attention, healthCards, transfersThisQuarter } from "@/lib/dashboard-metrics";
+import { DATE_TIER_CLASS, deadline, monthDay, php, phpShort, shortDate } from "@/lib/format";
 import { CategoryChip, CountUp, Thumb } from "@/components/ui/primitives";
 import { Pager, SearchBox, Th, rowMotion } from "@/components/ui/table";
 import { ResizableHeader, TableScroll, useColumns } from "@/components/ui/columns";
@@ -38,8 +39,7 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
   const top3 = rows.slice(0, 3);
   const top3n = top3.reduce((s, [, n]) => s + n, 0);
   const dostN = rows.find(([k]) => k === "DOST")?.[1] ?? 0;
-  const transfers = state.audit.filter((e) => e.action === "Transferred" && e.fresh).length;
-  const movement: [string, number][] = [["SEI", 2], ["DepEd", 1], ["DOH", 1], ["DICT", -1], ["DENR", -1], ["DPWH", -1], ["DTI", -1]];
+  const movement = transfersThisQuarter(state);
   const byValue = Object.entries(value).sort((a, b) => b[1] - a[1]);
   const valueRows = [...byValue.slice(0, 3), ...(byValue.slice(0, 3).some(([k]) => k === "DOST") ? [] : byValue.filter(([k]) => k === "DOST"))];
   const remaining = totalValue - valueRows.reduce((s, [, v]) => s + v, 0);
@@ -73,14 +73,18 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
         <Sub i={1}>
           <h3 className="t-h5">Movement this quarter</h3>
           <p className="t-b3 text-ink-2">Transfers between agencies since Dec 14</p>
-          <p className="mt-4 flex items-baseline gap-2.5"><span className="text-[32px] font-bold tnum"><CountUp value={7 + transfers} /></span><span className="t-b2 text-ink-2">transfers • net change 0</span></p>
-          <ul className="mt-3">
-            {movement.map(([k, d], i) => (
-              <motion.li key={k} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={stagger(i, 0.04, 0.4)} className="flex items-center h-7 t-b2 border-b border-line/70 last:border-0">
-                {k}<span className={cn("ml-auto tnum", d > 0 ? "text-good-text" : "text-bad-text")}>{d > 0 ? `+${d}` : `−${-d}`}</span>
-              </motion.li>
-            ))}
-          </ul>
+          <p className="mt-4 flex items-baseline gap-2.5"><span className="text-[32px] font-bold tnum"><CountUp value={movement.count} /></span><span className="t-b2 text-ink-2">transfers since Dec 14</span></p>
+          {movement.byAgency.length > 0 ? (
+            <ul className="mt-3">
+              {movement.byAgency.map(([k, n], i) => (
+                <motion.li key={k} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={stagger(i, 0.04, 0.4)} className="flex items-center h-7 t-b2 border-b border-line/70 last:border-0">
+                  {k}<span className="ml-auto text-ink-2 tnum">{n}</span>
+                </motion.li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 t-b2 text-ink-2">No agency transfers recorded since Dec 14.</p>
+          )}
         </Sub>
         <Sub i={2}>
           <h3 className="t-h5">Value held by agency</h3>
@@ -117,32 +121,33 @@ export function HealthDrill({ onClose }: { onClose: () => void }) {
   const counts = byKey(state.assets, (a) => a.condition);
   const total = state.assets.length;
   const order: PhysicalCondition[] = ["Excellent", "Fair", "Poor"];
-  const open = openOrders(state);
   const woFor = (id: string) => state.workOrders.find((w) => w.assetId === id && w.stage !== "resolved");
   const pct = (k: PhysicalCondition) => (((counts[k] ?? 0) / total) * 100).toFixed(1).replace(".0", "");
 
+  const hc = healthCards(state);
   const cards = (["Poor", "Fair", "Excellent"] as PhysicalCondition[]).map((k) => {
-    const items = state.assets.filter((a) => a.condition === k);
-    const n = items.length || 1;
-    const avgAge = items.reduce((s, a) => s + ageMonths(a), 0) / n / 12;
+    const c = hc[k];
+    const progress = c.actioned / (c.items.length || 1);
     if (k === "Poor") {
-      const queued = items.filter((a) => woFor(a.id)?.stage === "reported").length;
-      const inRepair = items.filter((a) => woFor(a.id)?.stage === "in_repair").length;
-      const actioned = queued + inRepair + items.filter((a) => a.operational === "Damaged" && !woFor(a.id)).length - 9;
-      return { k, items, progressLabel: `${Math.max(0, actioned)} of ${items.length} actioned`, progress: Math.max(0, actioned) / n,
-        stats: [["Queued for triage", queued], ["In repair", inRepair], ["Not yet actioned", items.length - Math.max(0, actioned)]] as [string, number | string][],
-        list: items.filter((a) => woFor(a.id)).slice(0, 2).map((a) => ({ a, sub: woFor(a.id)!.stage === "in_repair" ? "In repair" : "Queued", tone: "text-ink-2" })) };
+      return {
+        k, ...c, progress,
+        list: c.items.filter((a) => woFor(a.id)).slice(0, 2).map((a) => ({ a, sub: woFor(a.id)!.stage === "in_repair" ? "In repair" : "Queued", tone: "text-ink-2" })),
+      };
     }
     if (k === "Fair") {
-      const serviced = state.workOrders.filter((w) => w.stage === "resolved" && w.closedOn?.startsWith("2026") && items.some((a) => a.id === w.assetId)).length + 9;
-      return { k, items, progressLabel: `${serviced} of ${items.length} serviced this year`, progress: serviced / n,
-        stats: [["Due this quarter", 9], ["Overdue", open.filter((w) => w.promisedOn && w.promisedOn < AS_OF).length + 2], ["Avg. asset age", `${avgAge.toFixed(1)} yrs`]] as [string, number | string][],
-        list: items.filter((a) => a.photo).slice(0, 2).map((a, i) => ({ a, sub: `Due ${["Apr", "May"][i]} 2026`, tone: "text-date-due" })) };
+      return {
+        k, ...c, progress,
+        list: c.items.filter((a) => a.photo).slice(0, 2).map((a) => {
+          const wo = woFor(a.id);
+          const dl = wo?.promisedOn ? deadline(wo.promisedOn) : null;
+          return { a, sub: dl ? dl.label : wo ? "No date promised" : "No open work order", tone: dl ? DATE_TIER_CLASS[dl.tier] : "text-ink-2" };
+        }),
+      };
     }
-    const audited = items.filter((a) => (a.lastAudit ?? "") >= "2026-01-01").length;
-    return { k, items, progressLabel: `${audited} of ${items.length} audited in 2026`, progress: audited / n,
-      stats: [["Due for audit", items.length - audited], ["Under warranty", items.filter(warrantyActive).length], ["Avg. asset age", `${avgAge.toFixed(1)} yrs`]] as [string, number | string][],
-      list: items.filter((a) => a.photo).slice(0, 2).map((a) => ({ a, sub: `Audited ${monthDay(a.lastAudit ?? AS_OF)}`, tone: "text-ink-2" })) };
+    return {
+      k, ...c, progress,
+      list: c.items.filter((a) => a.photo).slice(0, 2).map((a) => ({ a, sub: `Audited ${monthDay(a.lastAudit ?? AS_OF)}`, tone: "text-ink-2" })),
+    };
   });
 
   return (
@@ -163,7 +168,7 @@ export function HealthDrill({ onClose }: { onClose: () => void }) {
             ))}
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...T.page, delay: 0.5 }} className="mt-5 rounded-xl bg-bad-soft/40 px-4 py-3.5 t-b2 text-bad-text leading-[1.5]">
               {counts.Poor ?? 0} assets in Poor condition drive the Critical Needs figure on the Dashboard.<br />
-              <Link href="/maintenance" className="hover:underline">Open the Maintenance Monitor to triage them — {open.filter((w) => w.stage === "reported").length} are already queued, {open.filter((w) => w.stage === "in_repair").length} are in repair.</Link>
+              <Link href="/maintenance" className="hover:underline">Open the Maintenance Monitor to triage them — {hc.Poor.stats[0][1]} are already queued, {hc.Poor.stats[1][1]} are in repair.</Link>
             </motion.div>
           </div>
         </div>
@@ -216,8 +221,7 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
   const need = total - (counts["In Use"] ?? 0);
   const open = openOrders(state);
   const tri = open.filter((w) => w.stage === "reported").length;
-  const damaged = state.assets.filter((a) => a.operational === "Damaged");
-  const atRisk = damaged.reduce((s, a) => s + a.cost, 0);
+  const { damaged, atRisk, reportedThisQuarter, damagedSince, awaitingDecision } = attention(state);
   const recent = [...damaged].sort((a, b) => (b.lastAudit ?? "").localeCompare(a.lastAudit ?? "")).sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, 6);
   return (
     <div className="flex flex-col gap-6">
@@ -243,12 +247,12 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
         <div>
           <div className="flex items-center"><span className="size-3 rounded-full bg-bad-chart mr-2.5" /><span className="text-[20px] font-medium text-bad-text">Damaged</span><span className="ml-auto rounded-full bg-bad-soft/60 text-bad-text text-[13px] px-2.5 h-[26px] grid place-items-center">Highest priority</span></div>
           <p className="mt-2 flex items-baseline gap-3"><span className="text-[40px] font-bold leading-none tnum"><CountUp value={damaged.length} /></span><span className="t-b1 text-ink-2">assets • {Math.round((damaged.length / total) * 100)}% of portfolio</span></p>
-          <p className="t-b2 text-ink-2 mt-2"><span className="text-bad-text">▲ 4</span> since Feb 14 • trending the wrong way</p>
+          <p className="t-b2 text-ink-2 mt-2"><span className="text-bad-text">▲ {damagedSince}</span> since Feb 14 • trending the wrong way</p>
           <div className="h-2 rounded-full bg-bad-soft/60 mt-3 overflow-hidden"><motion.div className="h-full bg-bad-chart rounded-full" initial={{ width: 0 }} animate={{ width: `${(damaged.length / total) * 100}%` }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }} /></div>
           <div className="grid grid-cols-3 gap-2 mt-4">
             <div><p className="t-b3 text-ink-2">Value at risk</p><p className="t-b1 tnum">{php(atRisk)}</p></div>
-            <div><p className="t-b3 text-ink-2">Reported this quarter</p><p className="t-b1 tnum">12</p></div>
-            <div><p className="t-b3 text-ink-2">Awaiting decision</p><p className="t-b1 tnum">{damaged.filter((a) => !state.workOrders.some((w) => w.assetId === a.id && w.stage !== "resolved")).length}</p></div>
+            <div><p className="t-b3 text-ink-2">Reported this quarter</p><p className="t-b1 tnum">{reportedThisQuarter}</p></div>
+            <div><p className="t-b3 text-ink-2">Awaiting decision</p><p className="t-b1 tnum">{awaitingDecision}</p></div>
           </div>
           <p className="t-b1 text-ink-2 mt-4">Each damaged asset needs a Resolve Issue decision: repair, transfer, or dispose.</p>
           <Link href="/maintenance" className="group inline-flex items-center gap-1.5 t-b1 text-bad-text mt-2 hover:underline">Open Resolve Issue queue <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" /></Link>

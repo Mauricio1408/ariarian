@@ -29,14 +29,17 @@ export function SettingsModal() {
   const [lastOpen, setLastOpen] = useState<SettingsTab | null>(null);
   if (settingsTab !== lastOpen) { setLastOpen(settingsTab); if (settingsTab && !lastOpen) setDraft(state.settings); }
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(state.settings);
+  // reduceMotion saves instantly from Preferences, so it is never part of the draft.
+  const dirty = JSON.stringify({ ...draft, reduceMotion: undefined }) !== JSON.stringify({ ...state.settings, reduceMotion: undefined });
   const tab = settingsTab ?? "Profile";
   const restricted = tab === "Security" || tab === "Members & roles" || (state.role === "custodian" && (tab === "General" || tab === "Asset categories"));
 
   const save = () => {
     setSaving(true);
     setTimeout(() => {
-      dispatch({ type: "settings", patch: draft });
+      const patch: Partial<Settings> = { ...draft };
+      delete patch.reduceMotion;
+      dispatch({ type: "settings", patch });
       setSaving(false);
       toast({ title: tab === "Notifications" ? "Preferences saved" : "Changes saved", body: `${tab} settings updated`, tone: "good" });
     }, 650);
@@ -222,15 +225,18 @@ function CategoriesTab() {
   );
 }
 
-function PreferencesTab() {
+export function PreferencesTab() {
+  const { state, dispatch } = useStore();
   const [density, setDensity] = useState("Comfortable");
-  const [motionPref, setMotionPref] = useState(true);
+  // On = follow the OS reduced-motion setting; off = always reduce.
+  const motionOn = state.settings.reduceMotion !== true;
+  const setMotionOn = (on: boolean) => dispatch({ type: "settings", patch: { reduceMotion: !on } });
   return (
     <div>
       <Row title="Table density" sub="Rows are 48px comfortable or 40px compact">
         <Select className="w-[200px]" value={density} onChange={setDensity} options={["Comfortable", "Compact"].map((x) => ({ value: x, label: x }))} />
       </Row>
-      <Row title="Interface motion" sub="Follows your system's reduced-motion setting when off"><Toggle on={motionPref} onChange={setMotionPref} label="Interface motion" /></Row>
+      <Row title="Interface motion" sub="On follows your system's reduced-motion setting. Off reduces motion everywhere"><Toggle on={motionOn} onChange={setMotionOn} label="Interface motion" /></Row>
       <Row title="Language" sub="Labels and printed forms" last><Select className="w-[200px]" value="English" onChange={() => {}} options={[{ value: "English", label: "English" }, { value: "Filipino", label: "Filipino" }]} /></Row>
     </div>
   );
