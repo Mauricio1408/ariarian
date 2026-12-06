@@ -7,7 +7,7 @@ import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { shortDate } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
-import { Page } from "@/components/shell/topbar";
+import { Page, PageTitle } from "@/components/shell/topbar";
 import { Thumb } from "@/components/ui/primitives";
 import { ExportButton } from "@/components/ui/table";
 import { ChoiceButton, RecordCard, RecordDivider, RecordSearch } from "@/components/ui/record-kit";
@@ -53,12 +53,9 @@ export default function AuditLogPage() {
 
   return (
     <Page crumb="Audit Log" icon={Clock}>
-      <RecordCard className="p-5">
-        <h1 className="text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-deep">Equipment Audit Log</h1>
-        <p className="t-b2 text-ink-2 mt-2">Asset registration records · Dates and registering officers from the source records</p>
-      </RecordCard>
+      <PageTitle title="Equipment Audit Log" sub="Asset registration records · Dates and registering officers from the source records" />
 
-      <div className="flex items-center gap-3 mt-6">
+      <div className="flex items-center gap-2">
         <RecordSearch value={q} onChange={setQ} placeholder="Search assets, serial IDs, or registering officers" className="flex-1" />
         <ChoiceButton label="Registration date" value={year} options={years} onPick={setYear} align="right" />
         <ExportButton record label="Export records" onPick={(fmt) => doExport("audit-log", ["Registered on", "Asset", "Serial", "Property No.", "Registered by", "Position", "Office"],
@@ -75,7 +72,7 @@ export default function AuditLogPage() {
                   <p className="h-7 flex items-end text-[12px] font-semibold uppercase tracking-[0.06em] leading-[1.3] text-brand-700">{y} / Asset registrations</p>
                   {list.map(({ e, a, by }) => (
                     <button key={e.id} type="button" onClick={() => a && setViewing(a.id)} disabled={!a}
-                      className="relative w-full flex items-center gap-3 h-[61px] border-b border-rule text-left cursor-pointer disabled:cursor-default hover:bg-tint transition-colors duration-[120ms]">
+                      className="relative w-full flex items-center gap-3 h-[61px] border-b border-line text-left cursor-pointer disabled:cursor-default hover:bg-tint transition-colors duration-[120ms]">
                       {e.fresh && <motion.span initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 2.4, delay: 0.4 }} className="absolute inset-0 bg-brand-100 pointer-events-none" />}
                       {a ? <Thumb src={a.photo} category={a.category} size={40} className="relative rounded-[6px]" /> : <span className="relative size-10 rounded-[6px] bg-rule" />}
                       <span className="relative flex-1 min-w-0 flex flex-col gap-[3px] leading-[1.4]">

@@ -19,9 +19,12 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
 
   return (
     <ShellProvider>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen bg-canvas">
         <div className={field ? "hidden md:flex" : "contents"}><Sidebar /></div>
-        <div className="flex-1 min-w-0">{children}</div>
+        {/* One inset white panel on the gray canvas (restyle 2026-12). */}
+        <div className="flex-1 min-w-0 md:py-2 md:pr-2">
+          <div className="min-h-full md:min-h-[calc(100vh-16px)] bg-panel md:rounded-[var(--radius-panel)] md:shadow-panel">{children}</div>
+        </div>
       </div>
       <NotificationsPanel />
       <SettingsModal />

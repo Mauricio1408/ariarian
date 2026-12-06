@@ -1,30 +1,80 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ASSET_CATEGORY, DEPARTMENTS } from "@/lib/types";
 import type { AssetCategory } from "@/lib/types";
-import { CATEGORY_ICON } from "./primitives";
+import { CATEGORY_ICON, CATEGORY_TONE } from "./primitives";
 import { Popover } from "./overlay";
 
 /* The Figma "Popup Overlay" family, used wherever a field opens a chooser. */
 
+/** Listbox keyboard model: focus the selected option on open; arrows, Home and End move between options. */
+function useListNav(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => {
+      const el = ref.current;
+      (el?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ?? el?.querySelector<HTMLElement>('[role="option"]'))?.focus();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [open]);
+  const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    const opts = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'));
+    if (!opts.length) return;
+    const i = opts.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === "ArrowDown" ? (i + 1) % opts.length : e.key === "ArrowUp" ? (i - 1 + opts.length) % opts.length
+      : e.key === "Home" ? 0 : e.key === "End" ? opts.length - 1 : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    opts[next].focus();
+  };
+  return [ref, onKeyDown] as const;
+}
+
 /** Plain list — category (1964:10650), problem type (2020:19152), stage (2020:19151). */
-export function OptionPopup<T extends string>({ open, onClose, options, value, onPick, icons, tones, align = "left", width = 200, plus }: {
+export function OptionPopup<T extends string>({ open, onClose, options, value, onPick, icons, tones, chips, label, align = "left", width = 200, plus }: {
   open: boolean; onClose: () => void; options: readonly T[]; value?: T | null; onPick: (v: T) => void;
   icons?: Partial<Record<T, LucideIcon>>; tones?: Partial<Record<T, string>>; align?: "left" | "right"; width?: number; plus?: boolean;
+  /** Render each option as its full-width colored chip (tones = chip bg + text classes). */
+  chips?: boolean;
+  /** Accessible name of the listbox. */
+  label?: string;
 }) {
+  const [listRef, onListKey] = useListNav(open);
+  if (chips) {
+    return (
+      <Popover open={open} onClose={onClose} align={align} className="min-w-0 p-1.5 rounded-xl">
+        <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ width }} className="flex flex-col gap-1">
+          {options.map((o) => {
+            const I = icons?.[o] as LucideIcon | undefined;
+            const on = value === o;
+            return (
+              <button key={o} type="button" role="option" aria-selected={on} onClick={() => { onPick(o); onClose(); }}
+                className={cn("w-full flex items-center gap-2 h-9 px-3 rounded-lg text-[14px] font-medium text-left cursor-pointer transition-[filter,box-shadow] duration-[120ms] hover:brightness-[0.97] focus-ring",
+                  tones?.[o] ?? "bg-tint text-ink", on && "ring-1 ring-inset ring-current")}>
+                {I && <I size={16} strokeWidth={1.75} />}
+                <span className="flex-1 truncate">{o}</span>
+                {on && <Check size={15} strokeWidth={2.4} />}
+              </button>
+            );
+          })}
+        </div>
+      </Popover>
+    );
+  }
   return (
     <Popover open={open} onClose={onClose} align={align} className="p-0 py-1 rounded-[6px]" >
-      <div style={{ width }}>
+      <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ width }}>
         {options.map((o) => {
           const I = icons?.[o] as LucideIcon | undefined;
           const on = value === o;
           return (
-            <button key={o} type="button" onClick={() => { onPick(o); onClose(); }}
-              className={cn("w-full flex items-center gap-3 h-10 px-4 text-[16px] text-left cursor-pointer transition-colors duration-[120ms]", on ? "bg-brand-50" : "hover:bg-tint", tones?.[o] ?? "text-ink")}>
+            <button key={o} type="button" role="option" aria-selected={on} onClick={() => { onPick(o); onClose(); }}
+              className={cn("w-full flex items-center gap-3 h-9 px-3.5 text-[14px] text-left cursor-pointer transition-colors duration-[120ms] focus-ring", on ? "bg-brand-50" : "hover:bg-tint", tones?.[o] ?? "text-ink")}>
               {I && <I size={20} strokeWidth={1.5} />}
               <span className="flex-1 truncate">{o}</span>
               {on ? <Check size={17} strokeWidth={2.4} className="text-brand-500" /> : plus ? <span className="text-[20px] leading-none text-ink">+</span> : null}
@@ -38,7 +88,7 @@ export function OptionPopup<T extends string>({ open, onClose, options, value, o
 
 export function CategoryPopup(props: { open: boolean; onClose: () => void; value?: AssetCategory | "All" | null; onPick: (v: AssetCategory | "All") => void; withAll?: boolean; align?: "left" | "right" }) {
   const options = (props.withAll ? ["All", ...ASSET_CATEGORY] : [...ASSET_CATEGORY]) as (AssetCategory | "All")[];
-  return <OptionPopup {...props} options={options} icons={CATEGORY_ICON as Partial<Record<AssetCategory | "All", LucideIcon>>} width={182} />;
+  return <OptionPopup {...props} options={options} chips label="Category" tones={CATEGORY_TONE} icons={CATEGORY_ICON as Partial<Record<AssetCategory | "All", LucideIcon>>} width={200} />;
 }
 
 /** Department chooser — Figma 1964:9875: DOST services with a radio on the right. */

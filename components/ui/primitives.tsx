@@ -14,9 +14,9 @@ const VARIANT: Record<Variant, string> = {
   primary: "bg-brand-action text-white hover:bg-brand-action-hover",
   dark: "bg-ink text-white hover:bg-n-500",
   gray: "bg-[#e3e7ea] text-ink-2 hover:bg-[#d8dde1]",
-  outline: "bg-white text-ink border border-line hover:border-ink-3 hover:bg-tint",
+  outline: "bg-white text-ink border border-line shadow-raised hover:bg-tint",
   // Record/Button · Outline — 0.5px Black Stroke/40 (Figma 4707:6796)
-  record: "bg-white text-ink border-[0.5px] border-n-600/40 hover:bg-tint",
+  record: "bg-white text-ink border border-line shadow-raised hover:bg-tint",
   ghost: "text-ink-2 hover:bg-tint hover:text-ink",
   soft: "bg-brand-100 text-brand-700 hover:bg-brand-200",
   "danger-soft": "bg-bad-soft text-bad-text hover:bg-[#ffc2b2]",
@@ -36,7 +36,7 @@ export interface ButtonProps extends Omit<React.ComponentProps<typeof motion.but
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "outline", size = "md", icon: I, iconRight: IR, loading, className, children, disabled, ...rest }, ref,
 ) {
-  const sz = size === "sm" ? "h-8 px-3 text-[13px] gap-1.5" : size === "rec" ? "h-10 px-4 text-[15px] gap-2" : size === "lg" ? "h-11 px-5 text-[17px] gap-2" : "h-9 px-3.5 text-[15px] gap-2";
+  const sz = size === "sm" ? "h-8 px-3 text-[13px] gap-1.5" : size === "rec" ? "h-9 px-3.5 text-[13px] font-medium gap-2" : size === "lg" ? "h-11 px-5 text-[17px] gap-2" : "h-9 px-3.5 text-[14px] gap-2";
   return (
     <motion.button
       ref={ref}
@@ -84,7 +84,7 @@ export function IconButton({ icon: I, label, className, tone, ...rest }: { icon:
 export const CATEGORY_ICON: Record<AssetCategory, LucideIcon> = {
   Hardware: Server, Vehicles: Truck, Office: Users, Appliances: Tv, Software: Monitor, Essentials: Heart, Others: Box,
 };
-const CATEGORY_TONE: Record<AssetCategory, string> = {
+export const CATEGORY_TONE: Record<AssetCategory, string> = {
   Hardware: "bg-cat-hw-bg text-cat-hw",
   Vehicles: "bg-cat-veh-bg text-cat-veh",
   Office: "bg-cat-off-bg text-cat-off",

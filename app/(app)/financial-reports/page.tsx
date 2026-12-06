@@ -64,7 +64,7 @@ function Reports() {
   return (
     <>
       <PageTitle title="Financial Reports" sub="Asset Valuation, Lifecycle Budgeting, and Investment Analysis." />
-      <div className="flex items-center gap-3 -mt-2 mb-5">
+      <div className="flex items-center gap-2 -mt-2 mb-5">
         <Chip icon={F.type} label="Category" value={cat} open={menu === "cat"} onToggle={() => setMenu(menu === "cat" ? null : "cat")}>
           <CategoryPopup withAll open={menu === "cat"} onClose={() => setMenu(null)} value={cat as AssetCategory | "All"} onPick={setCat} />
         </Chip>
@@ -75,7 +75,7 @@ function Reports() {
           <CalendarPopup open={menu === "acq"} onClose={() => setMenu(null)} value={since ?? "2026-01-01"} max={AS_OF} onDone={setSince} />
         </Chip>
         {office !== "All" && (
-          <button onClick={() => setOffice("All")} className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl border border-brand-400 bg-brand-50 text-[14px] cursor-pointer">
+          <button onClick={() => setOffice("All")} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-brand-400 bg-brand-50 text-[13px] cursor-pointer">
             <span className="text-ink-2">Office</span><span className="font-medium">{office}</span><X size={14} />
           </button>
         )}
@@ -88,11 +88,11 @@ function Reports() {
             </motion.div>
           )}
         </AnimatePresence>
-        {!extra && <motion.button whileTap={{ scale: 0.96 }} onClick={() => { setExtra(true); setMenu("cond"); }} className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl border border-dashed border-ink-3 text-[14px] hover:bg-white cursor-pointer"><Plus size={14} />Add filter</motion.button>}
+        {!extra && <motion.button whileTap={{ scale: 0.96 }} onClick={() => { setExtra(true); setMenu("cond"); }} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-dashed border-ink-3 text-[13px] hover:bg-white cursor-pointer"><Plus size={14} />Add filter</motion.button>}
         <span className="ml-auto t-b2 text-ink-3 tnum">{assets.length} assets • {php(f.total)}</span>
         <button onClick={() => { setCat("All"); setOffice("All"); setSince(null); setDept("All"); setCondition("All"); setExtra(false); }} disabled={!filtered}
-          className="flex items-center gap-1 t-b2 text-brand-600 disabled:text-ink-3 cursor-pointer disabled:cursor-default ml-4">Reset <X size={15} /></button>
-        <div className="ml-3"><ExportButton onPick={(fmt) => doExport("financial-report", ["Property No.", "Asset", "Category", "Department", "Office", "Acquired", "Cost", "Accumulated", "Book value"],
+          className="flex items-center gap-1 t-b2 text-brand-600 disabled:text-ink-3 cursor-pointer disabled:cursor-default ml-2">Reset <X size={15} /></button>
+        <div className="ml-1"><ExportButton onPick={(fmt) => doExport("financial-report", ["Property No.", "Asset", "Category", "Department", "Office", "Acquired", "Cost", "Accumulated", "Book value"],
           assets.map((a) => [a.id, a.name, a.category, a.department, a.office, a.acquiredOn, a.cost, Math.round(accumulated(a)), Math.round(bookValue(a))]), fmt)} /></div>
       </div>
 
@@ -107,10 +107,11 @@ function Reports() {
         <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={stagger(0, 0, 0.15)} className="card-raised px-5 pt-5 pb-4">
           <div className="flex items-start">
             <div><h2 className="text-[20px] font-medium leading-none">Portfolio Value Over Time</h2><p className="t-b2 text-ink-2">Cumulative acquisition cost vs. net book value, {years[0]}–2026</p></div>
-            <div className="ml-auto flex gap-1.5">
+            <div className="ml-auto seg" role="group" aria-label="Time range">
               {(["1Y", "3Y", "5Y", "All"] as Range[]).map((r) => (
-                <button key={r} onClick={() => setRange(r)} className={cn("relative h-[30px] w-[38px] rounded-md text-[12px] cursor-pointer", range === r ? "text-white" : "bg-tint text-ink-2 hover:bg-line")}>
-                  {range === r && <motion.span layoutId="range" transition={T.spring} className="absolute inset-0 rounded-md bg-brand-500" />}<span className="relative">{r}</span>
+                <button key={r} type="button" aria-pressed={range === r} data-on={range === r ? "true" : undefined} onClick={() => setRange(r)}
+                  className="seg-item cursor-pointer focus-ring transition-colors duration-[120ms]">
+                  {r}
                 </button>
               ))}
             </div>
@@ -145,7 +146,7 @@ function Chip({ icon: I, label, value, open, onToggle, children }: { icon: Lucid
   return (
     <div className="relative">
       <button onClick={onToggle}
-        className={cn("flex items-center gap-2 h-10 px-3.5 rounded-xl border bg-white text-[14px] cursor-pointer transition-colors whitespace-nowrap", on ? "border-brand-400 bg-brand-50" : "border-line hover:border-ink-3")}>
+        className={cn("flex items-center gap-2 h-9 px-3 rounded-lg border bg-white text-[13px] cursor-pointer transition-colors whitespace-nowrap", on ? "border-brand-400 bg-brand-50" : "border-line hover:border-ink-3")}>
         <I size={15} strokeWidth={1.75} /><span className="text-ink-2">{label}</span><span className="font-medium max-w-[220px] truncate">{value}</span>
         <ChevronDown size={13} className={cn("text-ink-2 transition-transform duration-200", open && "rotate-180")} />
       </button>

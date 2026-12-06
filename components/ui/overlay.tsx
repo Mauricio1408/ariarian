@@ -82,7 +82,7 @@ export function Modal({ open, onClose, children, className, label, shake }: {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98, y: 6, transition: { duration: 0.16 } }}
                 transition={T.overlay}>
-                <motion.div animate={controls} className={cn("relative bg-white rounded-[20px] shadow-overlay max-h-[calc(100vh-48px)] overflow-auto scroll-slim", className)}>
+                <motion.div animate={controls} className={cn("relative bg-white rounded-2xl border border-line shadow-overlay max-h-[calc(100vh-48px)] overflow-auto scroll-slim", className)}>
                   {children}
                 </motion.div>
               </motion.div>
@@ -107,7 +107,7 @@ export function Drawer({ open, onClose, children, width = 480, label, className 
           <Fragment key="drawer">
             <Scrim onClick={onClose} />
             <motion.aside ref={dialogRef} role="dialog" aria-modal aria-label={label}
-              className={cn("outline-none fixed top-0 right-0 bottom-0 z-50 bg-white shadow-overlay flex flex-col", className)}
+              className={cn("outline-none fixed top-2 right-2 bottom-2 z-50 max-w-[calc(100vw-16px)] bg-white rounded-2xl border border-line shadow-overlay overflow-hidden flex flex-col", className)}
               style={{ width }}
               initial={{ x: width + 40 }} animate={{ x: 0 }} exit={{ x: width + 40, transition: T.drawerOut }}
               transition={T.drawerIn}>

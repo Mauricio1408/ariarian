@@ -48,31 +48,31 @@ export function Sidebar() {
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 160 : 308 }}
+      animate={{ width: collapsed ? 160 : 248 }}
       transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-      className="sticky top-0 h-screen shrink-0 border-r border-line bg-page flex flex-col z-20 no-print"
+      className="sticky top-0 h-screen shrink-0 bg-canvas flex flex-col z-20 no-print"
     >
       {/* Brand — collapsed (Figma Sidebar · State=Compressed 121:788): the logo doubles as the expand control */}
-      <div className={cn("h-[84px] dash-b flex items-center shrink-0", collapsed ? "justify-center" : "px-5 gap-3")}>
+      <div className={cn("h-14 flex items-center shrink-0", collapsed ? "justify-center" : "px-4 gap-2.5")}>
         {collapsed ? (
           <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" title="Expand sidebar"
-            className="group relative grid place-items-center size-[34px] rounded-[8px] bg-brand-100 cursor-pointer focus-ring">
+            className="group relative grid place-items-center size-8 rounded-lg bg-brand-100 cursor-pointer focus-ring">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/logo.svg" alt="" width={20} height={20} className="transition-opacity duration-[120ms] group-hover:opacity-0 group-focus-visible:opacity-0" />
-            <PanelLeftOpen size={20} strokeWidth={1.75} className="absolute text-ink opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100" />
+            <img src="/img/logo.svg" alt="" width={18} height={18} className="transition-opacity duration-[120ms] group-hover:opacity-0 group-focus-visible:opacity-0" />
+            <PanelLeftOpen size={16} strokeWidth={1.75} className="absolute text-ink opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100" />
           </button>
         ) : (
           <>
-            <Link href="/" className="flex items-center gap-3 min-w-0 focus-ring rounded-md">
-              <span className="grid place-items-center size-[30px] rounded-[7px] bg-brand-100 shrink-0">
+            <Link href="/" className="flex items-center gap-2.5 min-w-0 focus-ring rounded-md">
+              <span className="grid place-items-center size-7 rounded-[7px] bg-brand-100 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/img/logo.svg" alt="" width={20} height={20} />
+                <img src="/img/logo.svg" alt="" width={18} height={18} />
               </span>
-              <span className="text-[20px] tracking-[-0.01em] whitespace-nowrap">DOST Ari<span className="text-brand-500">Arian</span></span>
+              <span className="text-[16px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink">DOST Ari<span className="text-brand-500">Arian</span></span>
             </Link>
             <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" title="Collapse sidebar"
-              className="ml-auto grid place-items-center size-8 rounded-md text-ink-2 hover:text-ink hover:bg-white transition-colors duration-[120ms] cursor-pointer focus-ring">
-              <PanelLeft size={20} strokeWidth={1.75} />
+              className="ml-auto grid place-items-center size-7 rounded-md text-ink-2 hover:text-ink hover:bg-black/[0.04] transition-colors duration-[120ms] cursor-pointer focus-ring">
+              <PanelLeft size={16} strokeWidth={1.75} />
             </button>
           </>
         )}
@@ -82,19 +82,19 @@ export function Sidebar() {
         {main.map((i) => <NavItem key={i.href} item={i} active={!overlayOpen && isActive(i)} collapsed={collapsed} group="main" />)}
       </Section>
 
-      <div className="flex-1 dash-b" />
+      <div className="flex-1" />
 
       <Section label="Support" collapsed={collapsed}>
         {support.map((i) => <NavItem key={i.href} item={i} active={isActive(i)} collapsed={collapsed} group="support" />)}
       </Section>
 
       {/* Profile card → demo controls */}
-      <div className="relative px-3 pb-3 pt-1">
+      <div className="relative px-3 pb-3 pt-2">
         <AnimatePresence>
           {menu && (
             <motion.div initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.12 } }} transition={T.state}
-              className="absolute bottom-[calc(100%+4px)] left-3 w-[284px] rounded-xl bg-white shadow-overlay border border-line p-1.5 z-30">
-              <p className="t-l1 text-ink-3 px-3 pt-2 pb-1.5">Prototype controls</p>
+              className="absolute bottom-[calc(100%+4px)] left-3 w-[264px] rounded-xl bg-white shadow-overlay border border-line p-1.5 z-30">
+              <p className="text-[11px] font-medium text-ink-2 px-2.5 pt-1.5 pb-1">Prototype controls</p>
               <MenuButton icon={UserRound} onClick={() => {
                 const next = state.role === "admin" ? "custodian" : "admin";
                 dispatch({ type: "role", role: next }); setMenu(false);
@@ -119,13 +119,13 @@ export function Sidebar() {
           )}
         </AnimatePresence>
         <motion.button onClick={() => setMenu((m) => !m)} whileTap={{ scale: 0.98 }}
-          className={cn("flex items-center gap-2.5 rounded-[10px] cursor-pointer focus-ring text-left transition-colors duration-[120ms]",
-            collapsed ? "mx-auto p-1.5 justify-center hover:bg-white" : "w-full px-2.5 py-2 border border-ink/80 bg-white/40 hover:bg-white")}>
+          className={cn("flex items-center gap-2.5 rounded-lg cursor-pointer focus-ring text-left transition-colors duration-[120ms]",
+            collapsed ? "mx-auto p-1.5 justify-center hover:bg-black/[0.04]" : "w-full px-2 py-1.5 hover:bg-black/[0.04]")}>
           <Avatar src={me.avatar} name={me.name} size={28} />
           {!collapsed && (
             <span className="min-w-0">
-              <span className="block text-[15px] font-semibold leading-tight truncate">{me.name}</span>
-              <span className="block text-[12px] text-ink-2 truncate">{me.email}</span>
+              <span className="block text-[13px] font-medium text-ink leading-tight truncate">{me.name}</span>
+              <span className="block text-[11px] text-ink-2 truncate">{me.email}</span>
             </span>
           )}
         </motion.button>
@@ -136,9 +136,9 @@ export function Sidebar() {
 
 function Section({ label, collapsed, children }: { label: string; collapsed: boolean; children: React.ReactNode }) {
   return (
-    <div className="px-3.5 pt-7 pb-6">
-      <p className={cn("t-b2 text-ink-2 px-[5px] mb-4 h-5 whitespace-nowrap", collapsed && "text-center px-0")}>{label}</p>
-      <nav className="flex flex-col gap-2">{children}</nav>
+    <div className="px-3 pt-3 pb-2">
+      <p className={cn("text-[12px] text-ink-2 font-medium px-2.5 mb-1.5 whitespace-nowrap", collapsed && "text-center px-0")}>{label}</p>
+      <nav className="flex flex-col gap-0.5">{children}</nav>
     </div>
   );
 }
@@ -147,21 +147,21 @@ function NavItem({ item, active, collapsed, group }: { item: Item; active: boole
   const I = item.icon;
   const inner = (
     <>
-      {active && <motion.span layoutId={`nav-active-${group}`} transition={T.spring} className="absolute inset-0 rounded-lg bg-brand-100" />}
-      <I size={24} strokeWidth={1.5} className="relative shrink-0" />
-      {!collapsed && <span className={cn("relative whitespace-nowrap", active ? "font-semibold" : "font-normal")}>{item.label}</span>}
+      {active && <motion.span layoutId={`nav-active-${group}`} transition={T.spring} className="absolute inset-0 rounded-lg bg-white shadow-raised" />}
+      <I size={16} strokeWidth={1.75} className="relative shrink-0" />
+      {!collapsed && <span className="relative whitespace-nowrap">{item.label}</span>}
       {!!item.badge && (
         <span
           className={cn("relative tnum grid place-items-center rounded-full text-[11px] font-medium",
-            collapsed ? "absolute top-0 right-[34px] min-w-[18px] h-[18px] px-1" : "ml-auto min-w-[28px] h-[18px] px-1.5",
+            collapsed ? "absolute top-0.5 right-[48px] min-w-[16px] h-[16px] px-1 text-[10px]" : "ml-auto min-w-[20px] h-[18px] px-1.5",
             item.badgeTone === "warn" ? "bg-warn-soft text-warn-text" : "bg-brand-100 text-brand-600")}>
           {item.badge}
         </span>
       )}
     </>
   );
-  const cls = cn("group relative flex items-center gap-[18px] h-10 rounded-lg px-[10px] text-[16px] text-ink focus-ring",
-    "transition-colors duration-[120ms] ease-ariarian", !active && "hover:bg-white", collapsed && "justify-center px-0");
+  const cls = cn("group relative flex items-center gap-2.5 h-8 rounded-lg px-2.5 text-[14px] focus-ring",
+    "transition-colors duration-[120ms] ease-ariarian", active ? "text-ink font-medium" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink", collapsed && "justify-center px-0");
   return item.onClick ? (
     <button onClick={item.onClick} className={cn(cls, "cursor-pointer text-left")} title={collapsed ? item.label : undefined}>{inner}</button>
   ) : (
@@ -171,8 +171,8 @@ function NavItem({ item, active, collapsed, group }: { item: Item; active: boole
 
 function MenuButton({ icon: I, children, onClick }: { icon: LucideIcon; children: React.ReactNode; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-2.5 px-3 h-10 rounded-lg t-b2 text-ink hover:bg-tint cursor-pointer text-left transition-colors duration-[120ms]">
-      <I size={16} strokeWidth={1.75} className="text-ink-2" />{children}
+    <button onClick={onClick} className="w-full flex items-center gap-2.5 px-2.5 min-h-8 py-1.5 rounded-lg text-[13px] text-ink hover:bg-tint cursor-pointer text-left focus-ring transition-colors duration-[120ms]">
+      <I size={15} strokeWidth={1.75} className="text-ink-2 shrink-0" />{children}
     </button>
   );
 }
