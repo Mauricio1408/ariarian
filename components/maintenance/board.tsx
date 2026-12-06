@@ -2,12 +2,14 @@
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { ArrowRightLeft, Plus } from "lucide-react";
+import { movesFor } from "@/lib/board-moves";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { WorkOrder, WorkOrderStage } from "@/lib/types";
 import { deadline, DATE_TIER_CLASS, monthDay, php } from "@/lib/format";
-import { Avatar, PriorityPill, Thumb } from "@/components/ui/primitives";
+import { Avatar, IconButton, PriorityPill, Thumb } from "@/components/ui/primitives";
+import { MenuItem, Popover } from "@/components/ui/overlay";
 import { T } from "@/components/ui/motion";
 
 const COLS: { stage: WorkOrderStage; title: string; sub: string; dot: string }[] = [
@@ -15,6 +17,8 @@ const COLS: { stage: WorkOrderStage; title: string; sub: string; dot: string }[]
   { stage: "in_repair", title: "In repair", sub: "Assigned to a technician or vendor", dot: "bg-warn-solid" },
   { stage: "resolved", title: "Resolved this month", sub: "Closed since Mar 1", dot: "bg-good-solid" },
 ];
+
+const STAGE_TITLE = Object.fromEntries(COLS.map((c) => [c.stage, c.title])) as Record<WorkOrderStage, string>;
 
 export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[]; onResolve: (id: string) => void; onNew: () => void; onOpen: (id: string) => void }) {
   const { dispatch, toast } = useStore();
@@ -24,9 +28,11 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const columnAt = (x: number, y: number) => {
+    const vx = x - window.scrollX;
+    const vy = y - window.scrollY;
     for (const c of COLS) {
       const r = refs.current[c.stage]?.getBoundingClientRect();
-      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return c.stage;
+      if (r && vx >= r.left && vx <= r.right && vy >= r.top && vy <= r.bottom) return c.stage;
     }
     return null;
   };
@@ -51,7 +57,7 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
       <div className="grid grid-cols-3 gap-10 mt-6">
         {COLS.map((c) => {
           const { list, shown } = visible(c.stage);
-          const isOver = over === c.stage && dragging && orders.find((w) => w.id === dragging)?.stage !== c.stage;
+          const isOver = Boolean(over === c.stage && dragging && orders.find((w) => w.id === dragging)?.stage !== c.stage);
           return (
             <div key={c.stage} ref={(el) => { refs.current[c.stage] = el; }}
               className={cn("relative rounded-[18px] -m-3 p-3 transition-[background-color,box-shadow] duration-200", isOver && "bg-brand-50 shadow-[inset_0_0_0_2px_var(--color-brand-300)]")}>
@@ -59,7 +65,7 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
                 <span className={cn("size-2.5 rounded-full", c.dot)} />
                 <span className="text-[15px] font-medium">{c.title}</span>
                 <motion.span key={list.length} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={T.spring} className="grid place-items-center min-w-[30px] h-6 rounded-full bg-white text-[12px] text-ink-2 tnum">{list.length}</motion.span>
-                {c.stage !== "resolved" && <button onClick={onNew} aria-label={`Add to ${c.title}`} className="ml-auto grid place-items-center size-7 rounded-md text-ink-2 hover:bg-white hover:text-ink cursor-pointer"><Plus size={16} /></button>}
+                {c.stage !== "resolved" ? <button type="button" onClick={onNew} aria-label={`Add to ${c.title}`} className="ml-auto grid place-items-center size-7 rounded-md text-ink-2 hover:bg-white hover:text-ink cursor-pointer"><Plus size={16} /></button> : null}
               </div>
               <p className="t-b3 text-ink-2 px-3 mt-1 mb-2.5">{c.sub}</p>
               <div className="flex flex-col gap-2.5 min-h-[140px]">
@@ -69,18 +75,19 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
                       onDragStart={() => setDragging(w.id)}
                       onDrag={(x, y) => setOver(columnAt(x, y))}
                       onDrop={(x, y) => drop(w, columnAt(x, y))}
+                      onMove={(to) => drop(w, to)}
                       onOpen={() => (w.stage === "resolved" ? onOpen(w.id) : onResolve(w.id))} />
                   ))}
                 </AnimatePresence>
-                <AnimatePresence>{isOver && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 64 }} exit={{ opacity: 0, height: 0 }} transition={T.state}
-                    className="rounded-xl border-2 border-dashed border-brand-300 grid place-items-center t-b2 text-brand-700">
+                <AnimatePresence>{isOver ? (
+                  <motion.div key="drop-placeholder" initial={{ opacity: 0, scaleY: 0 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0, scaleY: 0 }} transition={T.state}
+                    className="h-16 origin-top rounded-xl border-2 border-dashed border-brand-300 grid place-items-center t-b2 text-brand-700">
                     {c.stage === "resolved" ? "Drop to resolve" : `Move to ${c.title}`}
                   </motion.div>
-                )}</AnimatePresence>
+                ) : null}</AnimatePresence>
               </div>
               {list.length > shown.length || expanded[c.stage] ? (
-                <button onClick={() => setExpanded((e) => ({ ...e, [c.stage]: !e[c.stage] }))} className="block mx-auto mt-3 t-b3 text-ink-2 hover:text-ink cursor-pointer">
+                <button type="button" onClick={() => setExpanded((e) => ({ ...e, [c.stage]: !e[c.stage] }))} className="block mx-auto mt-3 t-b3 text-ink-2 hover:text-ink cursor-pointer">
                   {expanded[c.stage] ? "Show less" : `+ ${list.length - shown.length} more`}
                 </button>
               ) : null}
@@ -92,29 +99,102 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
   );
 }
 
-function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onOpen }: {
-  wo: WorkOrder; i: number; dragging: boolean; onDragStart: () => void; onDrag: (x: number, y: number) => void; onDrop: (x: number, y: number) => void; onOpen: () => void;
+function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen }: {
+  wo: WorkOrder;
+  i: number;
+  dragging: boolean;
+  onDragStart: () => void;
+  onDrag: (x: number, y: number) => void;
+  onDrop: (x: number, y: number) => void;
+  onMove: (to: WorkOrderStage) => void;
+  onOpen: () => void;
 }) {
   const L = useLookups();
   const a = L.asset.get(wo.assetId);
   const by = L.employee.get(wo.reportedBy);
   const moved = useRef(false);
+  const menuWrapRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   if (!a) return null;
   const d = deadline(wo.promisedOn);
-  const tech = wo.technician.includes("·") ? wo.technician : wo.technician;
+  const tech = wo.technician;
+  const moves = movesFor(wo.stage);
+
+  const onMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!menuOpen || !menuWrapRef.current) return;
+    const items = Array.from(menuWrapRef.current.querySelectorAll<HTMLButtonElement>("button")).slice(1);
+    if (!items.length) return;
+    const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      items[(idx + 1) % items.length].focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      items[(idx <= 0 ? items.length : idx) - 1].focus();
+    }
+  };
+
   return (
     <motion.div layout layoutId={`wo-${wo.id}`}
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...T.state, delay: i * 0.03 } }} exit={{ opacity: 0, scale: 0.95 }}
       drag dragSnapToOrigin dragElastic={0.9} dragMomentum={false}
-      whileDrag={{ scale: 1.02, boxShadow: "0 24px 48px -12px rgb(5 18 18 / 0.28)", zIndex: 40, cursor: "grabbing" }}
+      whileDrag={{ scale: 1.02, zIndex: 40, cursor: "grabbing" }}
       onDragStart={() => { moved.current = true; onDragStart(); }}
-      onDrag={(e) => { const p = e as PointerEvent; onDrag(p.clientX, p.clientY); }}
-      onDragEnd={(e) => { const p = e as PointerEvent; onDrop(p.clientX, p.clientY); setTimeout(() => { moved.current = false; }, 0); }}
+      onDrag={(_, info) => onDrag(info.point.x, info.point.y)}
+      onDragEnd={(_, info) => { onDrop(info.point.x, info.point.y); setTimeout(() => { moved.current = false; }, 0); }}
       onClick={() => { if (!moved.current) onOpen(); }}
-      className={cn("relative card-raised px-3 pt-3 pb-2.5 cursor-grab select-none touch-none", dragging && "z-40")}>
-      <div className="flex items-start gap-3">
-        <Thumb src={a.photo} category={a.category} size={40} className="rounded-md" />
-        <div className="min-w-0"><p className="text-[15px] font-medium leading-tight truncate">{a.name}</p><p className="t-b3 text-ink-2 mt-1">{a.serial}</p></div>
+      className={cn(
+        "group relative card-raised px-3 pt-3 pb-2.5 cursor-grab select-none touch-none",
+        menuOpen && "z-30",
+        dragging && "z-40 shadow-[0_24px_48px_-12px_rgb(5_18_18/0.28)]",
+      )}>
+      <div className="flex items-start gap-2">
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); if (!moved.current) onOpen(); }}
+          className="flex items-start gap-3 flex-1 min-w-0 text-left rounded-md cursor-pointer focus-ring"
+        >
+          <Thumb src={a.photo} category={a.category} size={40} className="rounded-md" />
+          <span className="min-w-0">
+            <span className="block text-[15px] font-medium leading-tight truncate">{a.name}</span>
+            <span className="block t-b3 text-ink-2 mt-1">{a.serial}</span>
+          </span>
+        </button>
+        {moves.length > 0 ? (
+          <div
+            ref={menuWrapRef}
+            className={cn(
+              "relative shrink-0 -mr-1 -mt-1 transition-opacity duration-[var(--dur-hover)] ease-ariarian",
+              menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100",
+            )}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={onMenuKeyDown}
+          >
+            <IconButton
+              type="button"
+              icon={ArrowRightLeft}
+              label={`Move ${wo.summary}`}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="size-7 text-ink-2 hover:text-ink"
+            />
+            <Popover open={menuOpen} onClose={() => setMenuOpen(false)}>
+              {moves.map((to) => (
+                <MenuItem
+                  key={to}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onMove(to);
+                  }}
+                >
+                  {STAGE_TITLE[to]}
+                </MenuItem>
+              ))}
+            </Popover>
+          </div>
+        ) : null}
       </div>
       <p className="text-[15px] mt-2.5">{wo.summary}</p>
       <div className="flex items-center gap-2 mt-2.5">

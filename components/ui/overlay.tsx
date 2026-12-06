@@ -169,7 +169,7 @@ export function MenuItem({ children, active, onClick, icon }: { children: React.
 export function Toaster() {
   const { toasts, dismissToast } = useStore();
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 pointer-events-none no-print">
+    <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 pointer-events-none no-print">
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const I = t.tone === "bad" ? TriangleAlert : t.tone === "good" ? CheckCircle2 : Info;
