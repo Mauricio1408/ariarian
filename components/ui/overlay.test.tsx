@@ -31,7 +31,7 @@ function StackHarness() {
       </Drawer>
       <Modal open={modal} onClose={() => setModal(false)} label="Transfer modal">
         <button>Confirm</button>
-        <button>Cancel</button>
+        <button onClick={() => setDrawer(false)}>Close drawer underneath</button>
       </Modal>
     </>
   );
@@ -86,5 +86,16 @@ describe("Stacked overlays", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Transfer modal" })).not.toBeInTheDocument());
     expect(screen.getByRole("dialog", { name: "Test drawer" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Transfer")).toHaveFocus());
+  });
+
+  it("does not steal focus from the top modal when an overlay underneath closes", async () => {
+    const user = userEvent.setup();
+    render(<StackHarness />);
+    await user.click(screen.getByText("Open drawer"));
+    await user.click(await screen.findByText("Transfer"));
+    await waitFor(() => expect(screen.getByText("Confirm")).toHaveFocus());
+    await user.click(screen.getByText("Close drawer underneath"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Test drawer" })).not.toBeInTheDocument());
+    expect(screen.getByRole("dialog", { name: "Transfer modal" })).toContainElement(document.activeElement as HTMLElement);
   });
 });

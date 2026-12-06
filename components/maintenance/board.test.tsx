@@ -72,6 +72,8 @@ describe("Board keyboard path", () => {
 
     const statusRegion = screen.getByRole("status");
     expect(within(statusRegion).getByText("Moved to In repair")).toBeInTheDocument();
+    // The card remounts in its new column; focus follows it instead of dropping to <body>.
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName("Move Recurring paper jam"));
   });
 
   it("calls onResolve(id) without changing stage when choosing Resolved", async () => {

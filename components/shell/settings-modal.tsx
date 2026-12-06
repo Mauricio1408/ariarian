@@ -29,14 +29,17 @@ export function SettingsModal() {
   const [lastOpen, setLastOpen] = useState<SettingsTab | null>(null);
   if (settingsTab !== lastOpen) { setLastOpen(settingsTab); if (settingsTab && !lastOpen) setDraft(state.settings); }
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(state.settings);
+  // reduceMotion saves instantly from Preferences, so it is never part of the draft.
+  const dirty = JSON.stringify({ ...draft, reduceMotion: undefined }) !== JSON.stringify({ ...state.settings, reduceMotion: undefined });
   const tab = settingsTab ?? "Profile";
   const restricted = tab === "Security" || tab === "Members & roles" || (state.role === "custodian" && (tab === "General" || tab === "Asset categories"));
 
   const save = () => {
     setSaving(true);
     setTimeout(() => {
-      dispatch({ type: "settings", patch: draft });
+      const patch: Partial<Settings> = { ...draft };
+      delete patch.reduceMotion;
+      dispatch({ type: "settings", patch });
       setSaving(false);
       toast({ title: tab === "Notifications" ? "Preferences saved" : "Changes saved", body: `${tab} settings updated`, tone: "good" });
     }, 650);

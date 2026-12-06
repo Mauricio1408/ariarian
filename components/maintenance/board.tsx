@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRightLeft, Plus } from "lucide-react";
 import { movesFor } from "@/lib/board-moves";
 import { useLookups, useStore } from "@/lib/store";
@@ -23,6 +23,7 @@ const STAGE_TITLE = Object.fromEntries(COLS.map((c) => [c.stage, c.title])) as R
 export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[]; onResolve: (id: string) => void; onNew: () => void; onOpen: (id: string) => void }) {
   const { dispatch, toast } = useStore();
   const [over, setOver] = useState<WorkOrderStage | null>(null);
+  const [refocus, setRefocus] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -75,7 +76,8 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
                       onDragStart={() => setDragging(w.id)}
                       onDrag={(x, y) => setOver(columnAt(x, y))}
                       onDrop={(x, y) => drop(w, columnAt(x, y))}
-                      onMove={(to) => drop(w, to)}
+                      onMove={(to) => { if (to !== "resolved") setRefocus(w.id); drop(w, to); }}
+                      refocus={refocus === w.id} onRefocused={() => setRefocus(null)}
                       onOpen={() => (w.stage === "resolved" ? onOpen(w.id) : onResolve(w.id))} />
                   ))}
                 </AnimatePresence>
@@ -99,7 +101,7 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
   );
 }
 
-function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen }: {
+function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, refocus, onRefocused }: {
   wo: WorkOrder;
   i: number;
   dragging: boolean;
@@ -107,6 +109,8 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen }: 
   onDrag: (x: number, y: number) => void;
   onDrop: (x: number, y: number) => void;
   onMove: (to: WorkOrderStage) => void;
+  refocus?: boolean;
+  onRefocused?: () => void;
   onOpen: () => void;
 }) {
   const L = useLookups();
@@ -115,6 +119,13 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen }: 
   const moved = useRef(false);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const focusTrigger = () => menuWrapRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+  // A keyboard move remounts the card in its new column: put focus back on its Move button.
+  useEffect(() => {
+    if (!refocus) return;
+    focusTrigger();
+    onRefocused?.();
+  }, [refocus, onRefocused]);
   if (!a) return null;
   const d = deadline(wo.promisedOn);
   const tech = wo.technician;
@@ -175,12 +186,11 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen }: 
               type="button"
               icon={ArrowRightLeft}
               label={`Move ${wo.summary}`}
-              aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
               className="size-7 text-ink-2 hover:text-ink"
             />
-            <Popover open={menuOpen} onClose={() => setMenuOpen(false)}>
+            <Popover open={menuOpen} onClose={() => { setMenuOpen(false); focusTrigger(); }}>
               {moves.map((to) => (
                 <MenuItem
                   key={to}

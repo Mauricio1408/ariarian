@@ -148,12 +148,10 @@ function PhysicalCount() {
                     <button type="button" onClick={scan} aria-label={queue[0] ? `Scan tag (simulates ${queue[0].name})` : "Nothing left to scan"}
                       className={cn("relative grid place-items-center w-[260px] h-[174px] rounded-[14px] border-[3px] border-brand-500 cursor-pointer overflow-hidden transition-shadow", flash && "shadow-[0_0_40px_rgb(255_255_255/0.25)_inset]")}>
                       <ScanLine size={40} strokeWidth={1.5} className="text-scan-ink" />
-                      {reduced ? (
-                        <span aria-hidden className="absolute inset-x-4 top-1/2 h-px bg-brand-400/80" />
-                      ) : (
-                        // Transform only: animating `top` forced a layout every frame.
-                        <motion.span aria-hidden className="absolute inset-x-4 top-0 h-px bg-brand-400/80 will-change-transform" animate={{ y: [31, 142, 31] }} transition={{ ...T.scan, repeat: Infinity }} />
-                      )}
+                      {/* Transform only: animating `top` forced a layout every frame. Reduced motion parks it mid-frame. */}
+                      <motion.span aria-hidden className="absolute inset-x-4 top-0 h-px bg-brand-400/80 will-change-transform"
+                        initial={false} animate={reduced ? { y: 86 } : { y: [31, 142, 31] }}
+                        transition={reduced ? { duration: 0 } : { ...T.scan, repeat: Infinity }} />
                     </button>
                     <div className="w-full text-center flex flex-col gap-2">
                       <p className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-white">Point at the asset tag</p>

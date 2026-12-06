@@ -54,8 +54,10 @@ export function useFocusTrap(open: boolean, ref: React.RefObject<HTMLElement | n
 
     return () => {
       const i = trapStack.lastIndexOf(ref);
+      const wasTop = i >= 0 && i === trapStack.length - 1;
       if (i >= 0) trapStack.splice(i, 1);
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      // An overlay closing underneath another (drawer behind "Asset deleted") must not steal focus.
+      if (wasTop && opener?.isConnected) opener.focus({ preventScroll: true });
     };
   }, [open, ref]);
 }

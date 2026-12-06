@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
-import { EASE, T } from "./motion";
+import { T } from "./motion";
 import { useFocusTrap } from "./use-focus-trap";
 
 /**
@@ -67,7 +67,7 @@ export function Modal({ open, onClose, children, className, label, shake }: {
   useFocusTrap(open, dialogRef);
   const controls = useAnimationControls();
   useEffect(() => {
-    if (shake) controls.start({ x: [0, -9, 8, -5, 3, 0], transition: { duration: 0.42, ease: EASE } });
+    if (shake) controls.start({ x: [0, -9, 8, -5, 3, 0], transition: T.shake });
   }, [shake, controls]);
   return (
     <Portal>
@@ -109,8 +109,8 @@ export function Drawer({ open, onClose, children, width = 480, label, className 
             <motion.aside ref={dialogRef} role="dialog" aria-modal aria-label={label}
               className={cn("outline-none fixed top-0 right-0 bottom-0 z-50 bg-white shadow-overlay flex flex-col", className)}
               style={{ width }}
-              initial={{ x: width + 40 }} animate={{ x: 0 }} exit={{ x: width + 40, transition: { duration: 0.2, ease: EASE } }}
-              transition={{ duration: 0.34, ease: EASE }}>
+              initial={{ x: width + 40 }} animate={{ x: 0 }} exit={{ x: width + 40, transition: T.drawerOut }}
+              transition={T.drawerIn}>
               {children}
             </motion.aside>
           </Fragment>
@@ -158,7 +158,7 @@ export function Popover({ open, onClose, children, className, align = "right" }:
 export function MenuItem({ children, active, onClick, icon }: { children: React.ReactNode; active?: boolean; onClick: () => void; icon?: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={cn("w-full flex items-center gap-2.5 text-left px-3 h-9 rounded-lg t-b2 cursor-pointer transition-colors duration-[120ms]",
+      className={cn("w-full flex items-center gap-2.5 text-left px-3 h-9 rounded-lg t-b2 cursor-pointer transition-colors duration-(--dur-hover) focus-ring",
         active ? "bg-brand-100 text-brand-800 font-medium" : "text-ink hover:bg-tint")}>
       {icon}{children}
     </button>

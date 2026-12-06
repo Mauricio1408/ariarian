@@ -31,25 +31,24 @@ function RegistryColGroup({ split }: { split: boolean }) {
   );
 }
 
+const HEAD = {
+  list: [["Asset", "pl-4 pr-3"], ["Category", ""], ["Serial ID", ""], ["Operational status", ""], ["Physical condition", ""], ["Action", "pr-4"]],
+  split: [["Asset", "pl-4 pr-3"], ["Status", ""], ["Condition", "pr-4"]],
+} as const;
+
+/**
+ * `hidden` keeps the header in the table's accessibility tree at zero height. sr-only goes on an
+ * inner span: positioning the <thead> itself would blockify it and break header/cell association.
+ */
 function RegistryThead({ split, hidden }: { split: boolean; hidden?: boolean }) {
   return (
-    <thead className={cn(hidden && "sr-only")}>
-      <tr className="h-[42px] bg-head text-[12px] leading-[1.4] text-ink-2">
-        <th scope="col" className="pl-4 pr-3 font-normal text-left">Asset</th>
-        {split ? (
-          <>
-            <th scope="col" className="font-normal text-left">Status</th>
-            <th scope="col" className="pr-4 font-normal text-left">Condition</th>
-          </>
-        ) : (
-          <>
-            <th scope="col" className="font-normal text-left">Category</th>
-            <th scope="col" className="font-normal text-left">Serial ID</th>
-            <th scope="col" className="font-normal text-left">Operational status</th>
-            <th scope="col" className="font-normal text-left">Physical condition</th>
-            <th scope="col" className="pr-4 font-normal text-left">Action</th>
-          </>
-        )}
+    <thead>
+      <tr className={hidden ? "h-0" : "h-[42px] bg-head text-[12px] leading-[1.4] text-ink-2"}>
+        {HEAD[split ? "split" : "list"].map(([label, pad]) => (
+          <th key={label} scope="col" className={hidden ? "p-0 h-0 font-normal" : cn(pad, "font-normal text-left")}>
+            {hidden ? <span className="sr-only">{label}</span> : label}
+          </th>
+        ))}
       </tr>
     </thead>
   );

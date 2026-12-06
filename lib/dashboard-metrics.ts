@@ -102,5 +102,5 @@ export function transfersThisQuarter(d: Dataset): { count: number; byAgency: [st
   const withAsset = entries.filter((e) => assetById.has(e.assetId));
   const counts = byKey(withAsset, (e) => assetById.get(e.assetId)!.agency);
   const byAgency = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  return { count: entries.length, byAgency };
+  return { count: withAsset.length, byAgency };
 }

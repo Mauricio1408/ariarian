@@ -140,7 +140,7 @@ export function HealthDrill({ onClose }: { onClose: () => void }) {
         list: c.items.filter((a) => a.photo).slice(0, 2).map((a) => {
           const wo = woFor(a.id);
           const dl = wo?.promisedOn ? deadline(wo.promisedOn) : null;
-          return { a, sub: dl ? dl.label : "No open work order", tone: dl ? DATE_TIER_CLASS[dl.tier] : "text-ink-2" };
+          return { a, sub: dl ? dl.label : wo ? "No date promised" : "No open work order", tone: dl ? DATE_TIER_CLASS[dl.tier] : "text-ink-2" };
         }),
       };
     }
