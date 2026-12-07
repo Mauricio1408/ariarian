@@ -59,6 +59,7 @@ Regenerate: run the selectors against `buildSeed()` (see `lib/dashboard-metrics.
 - [x] Figma Attention Monitor `4773:1811`: value at risk, ▲ 5, reported 10, awaiting 27; recent list re-ordered to code (names, serials, dates, values, thumbnails).
 - [x] Figma Asset Health `4773:1772`: Poor/Fair/Excellent stats, progress labels and bar widths; lists match code (extra rows hidden, thumbnails swapped).
 - [x] Figma Agency Split `4773:1733`: value-by-agency rows and bars; Movement card shows the 0-transfer empty state (fake rows hidden, not deleted).
+- [x] Figma Financial Reports `4773:8166` (2026-12-07): KPI cards, depreciation card (₱124,420, ₱5,793,765, 1 asset, 39% bar), category and office tables match code; the Figma-only "Asset Valuation Ledger" table `4850:11903` is hidden, not deleted.
 - [x] Notion case study: Attention Monitor values, financial figures (book value, accumulated, monthly depreciation) and the category table.
 
 Still differs (not computed by code, left as is): the Attention Monitor's Maintenance / Standby / In Use /
