@@ -12,9 +12,10 @@ import { CATEGORY_ICON, CATEGORY_TONE } from "@/components/ui/primitives";
 import { formType } from "@/lib/selectors";
 import { php } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
+import { undecidedDamaged } from "@/lib/dashboard-metrics";
 import { Page, PageTitle } from "@/components/shell/topbar";
 import { Button, Skeleton } from "@/components/ui/primitives";
-import { ExportButton, FilterChips, type FilterValue } from "@/components/ui/table";
+import { ExportButton, FilterChips, QueueChip, type FilterValue } from "@/components/ui/table";
 import { ChoiceButton, RecordCard, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
 import { T } from "@/components/ui/motion";
 import { AssetDrawer } from "@/components/assets/asset-drawer";
@@ -54,11 +55,12 @@ function Registry() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [transfer, setTransfer] = useState<string[] | null>(null);
-  const [form, setForm] = useState<{ asset: Asset | null } | null>(null);
+  const [form, setForm] = useState<{ asset: Asset | null } | null>(() => (params.get("new") === "1" ? { asset: null } : null));
   const [deleting, setDeleting] = useState<string[] | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const openId = params.get("asset");
   const selectedId = params.get("selected");
+  const undecided = params.get("queue") === "undecided";
 
   // Loading skeleton (Figma 4773:5300) on first paint and on every page turn.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -74,13 +76,15 @@ function Registry() {
   const assets = useMemo(() => (state.registryEmpty ? [] : state.assets), [state.registryEmpty, state.assets]);
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
+    const queue = undecided ? new Set(undecidedDamaged(state).map((a) => a.id)) : null;
     return assets.filter((a) =>
+      (!queue || queue.has(a.id)) &&
       (!needle || `${a.name} ${a.serial} ${a.tag} ${a.id}`.toLowerCase().includes(needle)) &&
       (!category || a.category === category) &&
       (!status || a.operational === status) &&
       (!extra.condition?.length || extra.condition.includes(a.condition)) &&
       (!extra.agency?.length || extra.agency.includes(a.agency)));
-  }, [assets, q, category, status, extra]);
+  }, [assets, state, undecided, q, category, status, extra]);
 
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   const p = Math.min(page, pages);
@@ -90,7 +94,7 @@ function Registry() {
   const split = !!selected;
   const custodian = state.role === "custodian";
 
-  const clearAll = () => { setQ(""); setCategory(null); setStatus(null); setExtra({}); setPage(1); };
+  const clearAll = () => { setQ(""); setCategory(null); setStatus(null); setExtra({}); setPage(1); if (undecided) setParam("queue", null); };
   const exportRows = (list: Asset[], fmt: ExportFormat = "csv") => doExport("asset-registry", ["Property No.", "Name", "Category", "Serial", "Operational", "Physical", "Agency", "Office", "Cost"],
     list.map((a) => [a.id, a.name, a.category, a.serial, a.operational, a.condition, a.agency, a.office, a.cost]), fmt);
 
@@ -107,7 +111,8 @@ function Registry() {
         <ChoiceButton label="Status" value={status} options={OPERATIONAL_STATUS} onPick={(v) => { setStatus(v); setPage(1); }} align="right" />
         <ExportButton record onPick={(f) => exportRows(rows, f)} />
       </div>
-      <FilterChips value={extra} onChange={(v) => { setExtra(v); setPage(1); }} />
+      <FilterChips value={extra} onChange={(v) => { setExtra(v); setPage(1); }}
+        extra={undecided ? <QueueChip label="Damaged, no open work order" onClear={() => setParam("queue", null)} /> : undefined} />
 
       <div className="flex gap-3 items-start mt-6">
         <div className="flex-1 min-w-0 flex flex-col gap-3">
@@ -126,8 +131,8 @@ function Registry() {
                   </motion.div>
                 ) : shown.length === 0 ? (
                   <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.hover}>
-                    <EmptyState q={q} filtered={!!category || !!status || Object.values(extra).some((v) => v.length)} total={assets.length}
-                      onClear={clearAll} onSearchAll={() => { setCategory(null); setStatus(null); setExtra({}); }} onAdd={() => setForm({ asset: null })}
+                    <EmptyState q={q} filtered={undecided || !!category || !!status || Object.values(extra).some((v) => v.length)} total={assets.length}
+                      onClear={clearAll} onSearchAll={() => { setCategory(null); setStatus(null); setExtra({}); if (undecided) setParam("queue", null); }} onAdd={() => setForm({ asset: null })}
                       onImport={() => { dispatch({ type: "registryEmpty", on: false }); toast({ title: "Imported procurement CSV", body: `${state.assets.length} assets restored`, tone: "good" }); load(700); }} />
                   </motion.div>
                 ) : (
@@ -169,7 +174,7 @@ function Registry() {
       )}
       <TransferModal open={!!transfer} assetIds={transfer ?? []} onClose={() => setTransfer(null)} />
       <DeleteAssetFlow assetIds={deleting} onClose={() => setDeleting(null)} onDeleted={() => { setParam("asset", null); }} />
-      <AssetFormModal open={!!form} asset={form?.asset ?? null} onClose={() => setForm(null)}
+      <AssetFormModal open={!!form} asset={form?.asset ?? null} onClose={() => { setForm(null); if (params.get("new")) setParam("new", null); }}
         onSaved={(a, isNew) => {
           if (isNew) { clearAll(); }
           setFlash(a.id); setTimeout(() => setFlash(null), 1600);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Box, Clock, Coins, LayoutGrid, LogOut, PanelLeft, PanelLeftOpen, RotateCcw, Settings, User, UserRound, Inbox, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { useStore } from "@/lib/store";
 import { openOrders } from "@/lib/selectors";
 import { Avatar } from "@/components/ui/primitives";
 import { T } from "@/components/ui/motion";
+import { useEscape } from "@/components/ui/overlay";
 import { useShell } from "./shell-context";
 
 interface Item { href: string; label: string; icon: LucideIcon; badge?: number; badgeTone?: "warn" | "brand"; match?: (p: string) => boolean; onClick?: () => void }
@@ -21,6 +22,14 @@ export function Sidebar() {
   const { state, me, dispatch, toast } = useStore();
   const { collapsed, setCollapsed, setNotificationsOpen, openSettings, notificationsOpen, settingsTab } = useShell();
   const [menu, setMenu] = useState(false);
+  const account = useRef<HTMLDivElement>(null);
+  useEscape(menu, () => setMenu(false), false);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: MouseEvent) => { if (!account.current?.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [menu]);
 
   // Sidebar Button.md — the Maintenance badge counts work orders awaiting triage.
   const triage = openOrders(state).filter((w) => w.stage === "reported").length;
@@ -47,18 +56,19 @@ export function Sidebar() {
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 160 : 248 }}
+      animate={{ width: collapsed ? 56 : 248 }}
       transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-      className="sticky top-0 h-screen shrink-0 bg-canvas flex flex-col z-20 no-print"
+      className="sticky top-0 h-screen shrink-0 bg-canvas flex flex-col z-[35] no-print"
     >
       {/* Brand — collapsed (Figma Sidebar · State=Compressed 121:788): the logo doubles as the expand control */}
       <div className={cn("h-14 flex items-center shrink-0", collapsed ? "justify-center" : "px-4 gap-2.5")}>
         {collapsed ? (
-          <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" title="Expand sidebar"
-            className="group relative grid place-items-center size-8 rounded-lg bg-brand-100 cursor-pointer focus-ring">
+          <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar"
+            className="group relative grid place-items-center size-9 rounded-lg bg-brand-100 cursor-pointer focus-ring">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/img/logo.svg" alt="" width={18} height={18} className="transition-opacity duration-[120ms] group-hover:opacity-0 group-focus-visible:opacity-0" />
             <PanelLeftOpen size={16} strokeWidth={1.75} className="absolute text-ink opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100" />
+            <RailTip>Expand sidebar</RailTip>
           </button>
         ) : (
           <>
@@ -88,7 +98,7 @@ export function Sidebar() {
       </Section>
 
       {/* Profile card → demo controls */}
-      <div className="relative px-3 pb-3 pt-2">
+      <div ref={account} className={cn("relative pb-3 pt-2", collapsed ? "px-2.5" : "px-3")}>
         <AnimatePresence>
           {menu && (
             <motion.div initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.12 } }} transition={T.state}
@@ -115,8 +125,9 @@ export function Sidebar() {
           )}
         </AnimatePresence>
         <motion.button onClick={() => setMenu((m) => !m)} whileTap={{ scale: 0.98 }}
-          className={cn("flex items-center gap-2.5 rounded-lg cursor-pointer focus-ring text-left transition-colors duration-[120ms]",
-            collapsed ? "mx-auto p-1.5 justify-center hover:bg-black/[0.04]" : "w-full px-2 py-1.5 hover:bg-black/[0.04]")}>
+          aria-label={collapsed ? `Account menu, ${me.name}` : undefined} aria-expanded={menu}
+          className={cn("group relative flex items-center gap-2.5 rounded-lg cursor-pointer focus-ring text-left transition-colors duration-[120ms]",
+            collapsed ? "size-9 justify-center hover:bg-black/[0.04]" : "w-full px-2 py-1.5 hover:bg-black/[0.04]")}>
           <Avatar src={me.avatar} name={me.name} size={28} />
           {!collapsed && (
             <span className="min-w-0">
@@ -124,6 +135,7 @@ export function Sidebar() {
               <span className="block text-[11px] text-ink-2 truncate">{me.email}</span>
             </span>
           )}
+          {collapsed && !menu && <RailTip>{me.name}</RailTip>}
         </motion.button>
       </div>
     </motion.aside>
@@ -132,10 +144,21 @@ export function Sidebar() {
 
 function Section({ label, collapsed, children }: { label: string; collapsed: boolean; children: React.ReactNode }) {
   return (
-    <div className="px-3 pt-3 pb-2">
-      <p className={cn("text-[12px] text-ink-2 font-medium px-2.5 mb-1.5 whitespace-nowrap", collapsed && "text-center px-0")}>{label}</p>
-      <nav className="flex flex-col gap-0.5">{children}</nav>
+    <div className={collapsed ? "px-2.5 pb-2" : "px-3 pt-3 pb-2"}>
+      {collapsed
+        ? <div className="h-px bg-black/[0.08] mx-1.5 mb-2.5" />
+        : <p className="text-[12px] text-ink-2 font-medium px-2.5 mb-1.5 whitespace-nowrap">{label}</p>}
+      <nav aria-label={label} className={cn("flex flex-col", collapsed ? "gap-1" : "gap-0.5")}>{children}</nav>
     </div>
+  );
+}
+
+/** Label beside a rail button on hover and keyboard focus. The button's aria-label carries the name, so this stays hidden from it. */
+function RailTip({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 z-30 flex items-center h-7 px-2.5 rounded-md bg-ink text-white text-[12px] font-medium whitespace-nowrap shadow-overlay opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100">
+      {children}
+    </span>
   );
 }
 
@@ -144,24 +167,26 @@ function NavItem({ item, active, collapsed, group }: { item: Item; active: boole
   const inner = (
     <>
       {active && <motion.span layoutId={`nav-active-${group}`} transition={T.spring} className="absolute inset-0 rounded-lg bg-white shadow-raised" />}
-      <I size={16} strokeWidth={1.75} className="relative shrink-0" />
+      <I size={collapsed ? 18 : 16} strokeWidth={1.75} className="relative shrink-0" />
       {!collapsed && <span className="relative whitespace-nowrap">{item.label}</span>}
       {!!item.badge && (
         <span
-          className={cn("relative tnum grid place-items-center rounded-full text-[11px] font-medium",
-            collapsed ? "absolute top-0.5 right-[48px] min-w-[16px] h-[16px] px-1 text-[10px]" : "ml-auto min-w-[20px] h-[18px] px-1.5",
+          className={cn("tnum grid place-items-center rounded-full",
+            collapsed ? "absolute -top-1 -right-1 min-w-4 h-4 px-1 text-[10px] font-semibold ring-2 ring-canvas" : "relative ml-auto min-w-[20px] h-[18px] px-1.5 text-[11px] font-medium",
             item.badgeTone === "warn" ? "bg-warn-soft text-warn-text" : "bg-brand-100 text-brand-600")}>
           {item.badge}
         </span>
       )}
+      {collapsed && <RailTip>{item.label}</RailTip>}
     </>
   );
-  const cls = cn("group relative flex items-center gap-2.5 h-8 rounded-lg px-2.5 text-[14px] focus-ring",
-    "transition-colors duration-[120ms] ease-ariarian", active ? "text-ink font-medium" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink", collapsed && "justify-center px-0");
+  const name = collapsed ? (item.badge ? `${item.label}, ${item.badge}` : item.label) : undefined;
+  const cls = cn("group relative flex items-center gap-2.5 rounded-lg text-[14px] focus-ring", collapsed ? "size-9 justify-center" : "h-8 px-2.5",
+    "transition-colors duration-[120ms] ease-ariarian", active ? "text-ink font-medium" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink");
   return item.onClick ? (
-    <button onClick={item.onClick} className={cn(cls, "cursor-pointer text-left")} title={collapsed ? item.label : undefined}>{inner}</button>
+    <button onClick={item.onClick} className={cn(cls, "cursor-pointer text-left")} aria-label={name}>{inner}</button>
   ) : (
-    <Link href={item.href} className={cls} title={collapsed ? item.label : undefined}>{inner}</Link>
+    <Link href={item.href} className={cls} aria-label={name} aria-current={active ? "page" : undefined}>{inner}</Link>
   );
 }
 

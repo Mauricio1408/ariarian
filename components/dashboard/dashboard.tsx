@@ -4,15 +4,19 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useState } from "react";
-import { Activity, ArrowRight, Package, Shield, TriangleAlert } from "lucide-react";
+import { Activity, ArrowRight, Clock, Inbox, Package, Shield, TriangleAlert } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AS_OF } from "@/lib/types";
 import type { PhysicalCondition, AssetCategory } from "@/lib/types";
 import { byKey, finance, overview, warrantyActive, warrantyByYear, openOrders } from "@/lib/selectors";
-import { attention } from "@/lib/dashboard-metrics";
+import { attentionQueue, type AttentionItem } from "@/lib/dashboard-metrics";
 import { longDate, monthDay, php, phpShort } from "@/lib/format";
-import { CATEGORY_ICON, CountUp, Sparkbars } from "@/components/ui/primitives";
+import { useExport } from "@/lib/use-export";
+import type { ExportFormat } from "@/lib/export";
+import { PageTitle } from "@/components/shell/topbar";
+import { Button, CATEGORY_ICON, CountUp } from "@/components/ui/primitives";
+import { ExportButton } from "@/components/ui/table";
 import { T } from "@/components/ui/motion";
 import { BarRows, Columns, Donut, Stacked } from "./charts";
 import { ATTENTION, DashCard, HEALTH_COLOR, useAgencyRows, type View } from "./shared";
@@ -49,62 +53,130 @@ export function Dashboard() {
 }
 
 /* ── Grid ─────────────────────────────────────────────────────── */
+const ATTENTION_ICON: Record<AttentionItem["key"], typeof Clock> = {
+  overdue: Clock,
+  reported: Inbox,
+  damaged: TriangleAlert,
+  warranty: Shield,
+};
+
+const ATTENTION_TONE: Record<AttentionItem["tone"], string> = {
+  bad: "bg-bad-soft text-bad-text",
+  warn: "bg-warn-soft text-warn-text",
+  brand: "bg-brand-50 text-brand-700",
+};
+
 function Grid({ onOpen }: { onOpen: (v: View) => void }) {
   const { state } = useStore();
   const o = overview(state);
-  const att = attention(state);
+  const queue = attentionQueue(state);
   const fin = finance(state.assets);
+  const covered = state.assets.filter(warrantyActive).length;
   const { rows: agencyRows } = useAgencyRows();
   const router = useRouter();
+  const doExport = useExport();
+
+  const exportSummary = (fmt: ExportFormat) =>
+    doExport(
+      "dashboard-summary",
+      ["Metric", "Value", "Detail"],
+      [
+        ["Total assets", state.assets.length, `Across ${agencyRows.length} agencies`],
+        ["Net book value", php(Math.round(fin.book)), `of ${php(o.total)} acquisition cost`],
+        ["Open work orders", o.needsTriage, `${o.reported} to triage, ${o.inRepair} in repair`],
+        ["Under warranty", covered, `of ${state.assets.length} assets`],
+        ...queue.map((item) => [item.label, item.count, item.detail] as [string, number, string]),
+      ],
+      fmt,
+    );
 
   return (
     <div>
-      <motion.div
-        className="grid grid-cols-4 gap-3 mb-6"
+      <PageTitle
+        title="Dashboard"
+        sub={`As of ${longDate(AS_OF)}`}
+        right={
+          <div className="flex items-center gap-2">
+            <ExportButton record onPick={exportSummary} />
+            <Button
+              variant="primary"
+              size="rec"
+              className="h-9 px-3.5 rounded-lg text-[13px]"
+              onClick={() => router.push("/assets?new=1")}
+            >
+              Add asset
+            </Button>
+          </div>
+        }
+      />
+
+      <motion.section
+        aria-label="Key figures"
+        className="card-raised grid grid-cols-4 divide-x divide-line overflow-hidden"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={T.page}
       >
-        <div className="card-flat p-5">
+        <Link href="/assets" className="px-5 py-4 hover:bg-tint focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]">
           <p className="text-[13px] text-ink-2">Total assets</p>
-          <p className="t-h2 tnum mt-1.5"><CountUp value={state.assets.length} /></p>
-          <p className="text-[12px] text-ink-2 mt-1.5">Across {agencyRows.length} agencies</p>
-        </div>
-        <div className="card-flat p-5">
+          <p className="text-[28px] font-semibold tracking-[-0.01em] leading-tight tnum mt-1"><CountUp value={state.assets.length} /></p>
+          <p className="text-[12px] text-ink-2 mt-0.5">Across {agencyRows.length} agencies</p>
+        </Link>
+        <Link href="/financial-reports" className="px-5 py-4 hover:bg-tint focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]">
           <p className="text-[13px] text-ink-2">Net book value</p>
-          <p className="t-h2 tnum mt-1.5"><CountUp value={fin.book} format={phpShort} /></p>
-          <p className="text-[12px] text-ink-2 mt-1.5">{phpShort(fin.accumulated)} depreciated to date</p>
-        </div>
-        <div className="card-flat p-5">
+          <p className="text-[28px] font-semibold tracking-[-0.01em] leading-tight tnum mt-1"><CountUp value={fin.book} format={phpShort} /></p>
+          <p className="text-[12px] text-ink-2 mt-0.5">of {phpShort(o.total)} acquisition cost</p>
+        </Link>
+        <Link href="/maintenance" className="px-5 py-4 hover:bg-tint focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]">
+          <p className="text-[13px] text-ink-2">Open work orders</p>
+          <p className="text-[28px] font-semibold tracking-[-0.01em] leading-tight tnum mt-1"><CountUp value={o.needsTriage} /></p>
+          <p className="text-[12px] text-ink-2 mt-0.5">{o.reported} to triage, {o.inRepair} in repair</p>
+        </Link>
+        <Link href="/?view=warranty" scroll={false} className="px-5 py-4 hover:bg-tint focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]">
           <p className="text-[13px] text-ink-2">Under warranty</p>
-          <p className="t-h2 tnum mt-1.5"><CountUp value={state.assets.filter(warrantyActive).length} /></p>
-          <p className="text-[12px] text-ink-2 mt-1.5">{o.lapsingThisYear} lapse in 2026</p>
-        </div>
-        <div className="card-flat p-5">
-          <p className="text-[13px] text-ink-2">Damaged</p>
-          <p className="t-h2 tnum mt-1.5"><CountUp value={att.damaged.length} /></p>
-          <p className="text-[12px] text-ink-2 mt-1.5">{phpShort(att.atRisk)} value at risk</p>
-        </div>
-      </motion.div>
+          <p className="text-[28px] font-semibold tracking-[-0.01em] leading-tight tnum mt-1"><CountUp value={covered} /></p>
+          <p className="text-[12px] text-ink-2 mt-0.5">of {state.assets.length} assets</p>
+        </Link>
+      </motion.section>
 
-      <motion.div className="mb-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...T.page, delay: 0.03 }}>
-        <h1 className="t-h1"><CountUp value={o.needsTriage} /> assets need triage today</h1>
-        <p className="t-b2 text-ink-2 mt-2">
-          <Link href="/maintenance" className="hover:text-ink hover:underline underline-offset-2">{o.overdue} work orders are past their promised date.</Link>{" "}
-          <Link href="/?view=warranty" scroll={false} className="hover:text-ink hover:underline underline-offset-2">{o.lapsingThisYear} warranties lapse this year.</Link>
-        </p>
-      </motion.div>
-
-      {/* Portfolio overview */}
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...T.page, delay: 0.05 }}
-        className="card-raised flex items-stretch px-4 py-4 mb-5">
-        <div className="w-[280px] max-[1380px]:w-[210px] shrink flex flex-col justify-between py-2 pl-2">
-          <h2 className="t-h5">Portfolio Overview</h2>
-          <p className="t-b2 text-ink-2">{longDate(AS_OF)}</p>
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...T.page, delay: 0.05 }}
+        className="mt-4 mb-5 card-raised overflow-hidden"
+      >
+        <div className="px-5 h-12 flex items-center">
+          <h2 className="text-[15px] font-semibold">Needs attention</h2>
         </div>
-        <Kpi label="Needs Triage" dot="bg-warn-text" value={<CountUp value={o.needsTriage} />} delta={`▲ ${o.triageThisWeek} this week`} tone="warn" spark="amber" onClick={() => router.push("/maintenance")} />
-        <Kpi label="Total Value" dot="bg-good-text" value={<CountUp value={o.total} format={phpShort} />} delta={`▲ ${phpShort(o.addedThisQuarter)} this qtr`} tone="good" spark="good" onClick={() => router.push("/financial-reports")} />
-        <Kpi label="Critical Needs" dot="bg-bad-text" value={<CountUp value={o.critical} />} delta={`▲ ${o.criticalSinceFeb} since Feb 14`} tone="bad" spark="bad" last onClick={() => onOpen("health")} />
+        <ul>
+          {queue.length === 0 ? (
+            <li className="px-5 h-[52px] border-t border-line flex items-center text-[14px] text-ink-2">
+              Nothing needs attention
+            </li>
+          ) : (
+            queue.map((item) => {
+              const Icon = ATTENTION_ICON[item.key];
+              return (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    scroll={item.href.startsWith("/?") ? false : undefined}
+                    className="group flex items-center gap-3 px-5 h-[52px] border-t border-line hover:bg-tint focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]"
+                  >
+                    <span className={cn("size-7 rounded-lg grid place-items-center shrink-0", ATTENTION_TONE[item.tone])}>
+                      <Icon size={16} />
+                    </span>
+                    <span className="text-[14px] font-medium text-ink shrink-0">{item.label}</span>
+                    <span className="text-[13px] text-ink-2 truncate">{item.detail}</span>
+                    <span className="ml-auto text-[14px] font-semibold tnum">{item.count}</span>
+                    <span className="w-[72px] text-right text-[13px] font-medium text-brand-700">{item.action}</span>
+                    <ArrowRight size={14} className="text-brand-700 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              );
+            })
+          )}
+        </ul>
       </motion.section>
 
       <div className="grid grid-cols-2 gap-4">
@@ -116,22 +188,6 @@ function Grid({ onOpen }: { onOpen: (v: View) => void }) {
 
       <AssetsByCategory />
     </div>
-  );
-}
-
-function Kpi({ label, dot, value, delta, tone, spark, last, onClick }: {
-  label: string; dot: string; value: React.ReactNode; delta: string; tone: "warn" | "good" | "bad"; spark: "amber" | "good" | "bad"; last?: boolean; onClick: () => void;
-}) {
-  const pill = { warn: "bg-warn-soft text-warn-text", good: "bg-good-soft text-good-text", bad: "bg-bad-soft/80 text-bad-text" }[tone];
-  return (
-    <button onClick={onClick} className={cn("group flex-1 min-w-0 flex items-start gap-3 px-5 max-[1380px]:px-4 py-2 text-left cursor-pointer rounded-lg transition-colors duration-[120ms] hover:bg-tint", !last && "border-r border-line")}>
-      <div className="flex-1">
-        <p className="flex items-center gap-2 t-b2 text-ink-2 whitespace-nowrap"><span className={cn("size-2 rounded-full shrink-0", dot)} />{label}</p>
-        <p className="text-[32px] font-bold tracking-[-0.02em] leading-[1.15] mt-1">{value}</p>
-        <span className={cn("inline-flex items-center rounded-full px-2.5 h-[22px] text-[12px] mt-1 whitespace-nowrap", pill)}>{delta}</span>
-      </div>
-      <div className="pt-6"><Sparkbars tone={spark} /></div>
-    </button>
   );
 }
 
@@ -275,7 +331,7 @@ function AssetsByCategory() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="t-h5">Assets by Category</h2>
-          <p className="text-[13px] text-ink-2 mt-0.5">Asset valuation and inventory breakdown across categories (Figma Frame 01)</p>
+          <p className="text-[13px] text-ink-2 mt-0.5">Asset valuation and inventory breakdown across categories</p>
         </div>
         <Link href="/assets" className="t-b2 text-brand-600 hover:text-brand-700 flex items-center gap-1 font-medium">
           View full registry <ArrowRight size={14} />

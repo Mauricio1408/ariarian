@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Activity, ArrowRight, Package, Shield, TriangleAlert } from "lucide-react";
@@ -279,12 +279,14 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
 export function WarrantyDrill({ onClose }: { onClose: () => void }) {
   const { state } = useStore();
   const w = warrantyByYear(state.assets);
-  const [year, setYear] = useState<number | null>(null);
+  // `year` arrives from the dashboard's warranty row.
+  const params = useSearchParams();
+  const [year, setYear] = useState<number | null>(() => Number(params.get("year")) || null);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const cols = useColumns("warranty", [{ w: 220, min: 170 }, { w: 165, min: 150 }, { w: 150 }, { w: 150 }, { w: 120 }, { w: "fr" }, { w: 80, min: 72 }]);
   const rows = useMemo(() => state.assets
-    .filter((a) => !year || a.warrantyEnd.startsWith(String(year)))
+    .filter((a) => !year || (warrantyActive(a) && a.warrantyEnd.startsWith(String(year))))
     .filter((a) => !q || `${a.name} ${a.serial} ${a.tag}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (a.name === "ASUS TUF 16" ? -1 : b.name === "ASUS TUF 16" ? 1 : a.name === "Adobe PS" ? -1 : b.name === "Adobe PS" ? 1 : a.warrantyEnd.localeCompare(b.warrantyEnd))),
   [state.assets, year, q]);

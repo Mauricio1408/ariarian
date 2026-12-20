@@ -48,7 +48,7 @@ export function OptionPopup<T extends string>({ open, onClose, options, value, o
   if (chips) {
     return (
       <Popover open={open} onClose={onClose} align={align} className="min-w-0 p-1.5 rounded-xl">
-        <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ width }} className="flex flex-col gap-1">
+        <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ minWidth: width }} className="w-full flex flex-col gap-1">
           {options.map((o) => {
             const I = icons?.[o] as LucideIcon | undefined;
             const on = value === o;
@@ -67,8 +67,8 @@ export function OptionPopup<T extends string>({ open, onClose, options, value, o
     );
   }
   return (
-    <Popover open={open} onClose={onClose} align={align} className="p-0 py-1 rounded-[6px]" >
-      <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ width }}>
+    <Popover open={open} onClose={onClose} align={align} className="min-w-0 p-0 py-1 rounded-[6px]" >
+      <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ minWidth: width }} className="w-full">
         {options.map((o) => {
           const I = icons?.[o] as LucideIcon | undefined;
           const on = value === o;

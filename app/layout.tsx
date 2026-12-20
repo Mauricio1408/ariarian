@@ -21,14 +21,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // The font variable sits on <html>: Tailwind resolves --font-sans on :root, so a variable set on <body> is undefined there.
+    <html lang="en" className={hanken.variable}>
       <head>
         {process.env.NODE_ENV === "development" && (
           // Dev only: a hidden preview pane pauses requestAnimationFrame, which stalls Motion.
           <script dangerouslySetInnerHTML={{ __html: "if(document.hidden){window.__ARIARIAN_HIDDEN__=1;window.requestAnimationFrame=function(cb){return setTimeout(function(){cb(performance.now())},16)};window.cancelAnimationFrame=clearTimeout;}" }} />
         )}
       </head>
-      <body className={`${hanken.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <StoreProvider>
           <MotionProvider>
             {children}

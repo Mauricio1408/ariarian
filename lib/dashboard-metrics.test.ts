@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildSeed } from "@/lib/seed";
 import { overview } from "@/lib/selectors";
 import { AS_OF } from "@/lib/types";
-import { attention, healthCards, transfersThisQuarter } from "./dashboard-metrics";
+import { attention, attentionQueue, healthCards, transfersThisQuarter, undecidedDamaged } from "./dashboard-metrics";
 
 describe("dashboard-metrics", () => {
   it("computes seed damaged count and value at risk", () => {
@@ -89,5 +89,30 @@ describe("dashboard-metrics", () => {
         seed.workOrders.some((w) => w.assetId === a.id && w.reportedOn >= "2026-02-14"),
     ).length;
     expect(overview(seed).criticalSinceFeb).toBe(expected);
+  });
+
+  it("returns attentionQueue counts 3, 12, 27, 14 in order for seed", () => {
+    const queue = attentionQueue(buildSeed());
+    expect(queue.map((item) => item.key)).toEqual(["overdue", "reported", "damaged", "warranty"]);
+    expect(queue.map((item) => item.count)).toEqual([3, 12, 27, 14]);
+  });
+
+  it("omits overdue and reported items when all work orders are resolved", () => {
+    const seed = buildSeed();
+    const resolved = {
+      ...seed,
+      workOrders: seed.workOrders.map((w) => ({ ...w, stage: "resolved" as const })),
+    };
+    const keys = attentionQueue(resolved).map((item) => item.key);
+    expect(keys).not.toContain("overdue");
+    expect(keys).not.toContain("reported");
+  });
+
+  it("lists exactly the damaged assets without an open work order", () => {
+    const seed = buildSeed();
+    const list = undecidedDamaged(seed);
+    const open = new Set(seed.workOrders.filter((w) => w.stage !== "resolved").map((w) => w.assetId));
+    expect(list).toHaveLength(attentionQueue(seed).find((i) => i.key === "damaged")!.count);
+    expect(list.every((a) => a.operational === "Damaged" && !open.has(a.id))).toBe(true);
   });
 });

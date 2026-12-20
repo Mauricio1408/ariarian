@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CategoryPopup } from "./popups";
+import { CategoryPopup, OptionPopup } from "./popups";
 import { ASSET_CATEGORY } from "@/lib/types";
 
 afterEach(cleanup);
@@ -35,5 +35,15 @@ describe("CategoryPopup", () => {
     expect(screen.getByRole("option", { name: "Hardware" })).toHaveFocus();
     await user.keyboard("{ArrowUp}");
     expect(screen.getByRole("option", { name: "Others" })).toHaveFocus();
+  });
+});
+
+describe("OptionPopup", () => {
+  it("stretches the list to the popup instead of fixing its width", () => {
+    render(<OptionPopup open onClose={() => {}} label="Condition" options={["All", "Excellent"] as const} value="Excellent" onPick={() => {}} width={180} />);
+    const list = screen.getByRole("listbox", { name: "Condition" });
+    expect(list.className).toContain("w-full");
+    expect(list.style.width).toBe("");
+    expect(list.style.minWidth).toBe("180px");
   });
 });

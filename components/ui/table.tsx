@@ -160,6 +160,17 @@ export function ExportButton({ onPick, record, label = "Export" }: { onPick: (f:
 }
 
 /** Active filter chips with remove — sits under the toolbar. */
+/** A filter that arrived from a dashboard link. Clicking it clears the filter. */
+export function QueueChip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <button type="button" onClick={onClear}
+      className="group inline-flex items-center gap-1.5 h-7 pl-2.5 pr-1.5 rounded-full bg-brand-100 text-brand-800 text-[13px] cursor-pointer hover:bg-brand-200 focus-ring">
+      <span>Showing: {label}<span className="sr-only">, clear filter</span></span>
+      <X size={13} aria-hidden className="opacity-60 group-hover:opacity-100" />
+    </button>
+  );
+}
+
 export function FilterChips({ value, onChange, extra }: { value: FilterValue; onChange: (v: FilterValue) => void; extra?: React.ReactNode }) {
   const chips = Object.entries(value).flatMap(([g, os]) => os.map((o) => ({ g, o })));
   return (

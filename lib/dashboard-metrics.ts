@@ -1,6 +1,72 @@
 import type { Asset, Dataset, PhysicalCondition } from "@/lib/types";
 import { AS_OF } from "@/lib/types";
-import { ageMonths, byKey, openOrders, warrantyActive } from "@/lib/selectors";
+import { ageMonths, byKey, openOrders, overview, warrantyActive } from "@/lib/selectors";
+import { phpShort } from "@/lib/format";
+
+export type AttentionItem = {
+  key: "overdue" | "reported" | "damaged" | "warranty";
+  label: string;
+  detail: string;
+  count: number;
+  action: string;
+  href: string;
+  tone: "bad" | "warn" | "brand";
+};
+
+/** Damaged assets nobody has opened a work order for. The dashboard count and the registry's `queue=undecided` list both use this. */
+export function undecidedDamaged(d: Dataset): Asset[] {
+  const open = new Set(openOrders(d).map((w) => w.assetId));
+  return d.assets.filter((a) => a.operational === "Damaged" && !open.has(a.id));
+}
+
+export function attentionQueue(d: Dataset): AttentionItem[] {
+  const ov = overview(d);
+  const undecided = undecidedDamaged(d);
+  const open = openOrders(d);
+  const reportedThisWeek = open.filter((w) => w.stage === "reported" && w.reportedOn > "2026-03-07").length;
+  const damagedNoOpenCost = undecided.reduce((s, a) => s + a.cost, 0);
+
+  const items: AttentionItem[] = [
+    {
+      key: "overdue",
+      label: "Overdue work orders",
+      detail: "Past their promised date",
+      count: ov.overdue,
+      action: "Review",
+      href: "/maintenance?queue=overdue",
+      tone: "bad",
+    },
+    {
+      key: "reported",
+      label: "Awaiting triage",
+      detail: `${reportedThisWeek} reported this week`,
+      count: ov.reported,
+      action: "Triage",
+      href: "/maintenance?queue=reported",
+      tone: "warn",
+    },
+    {
+      key: "damaged",
+      label: "Damaged, no open work order",
+      detail: `${phpShort(damagedNoOpenCost)} in assets`,
+      count: undecided.length,
+      action: "Review",
+      href: "/assets?queue=undecided",
+      tone: "warn",
+    },
+    {
+      key: "warranty",
+      label: "Warranties lapsing in 2026",
+      detail: "Renew or plan a replacement",
+      count: ov.lapsingThisYear,
+      action: "View",
+      href: "/?view=warranty&year=2026",
+      tone: "brand",
+    },
+  ];
+
+  return items.filter((item) => item.count > 0);
+}
 
 export function attention(d: Dataset): {
   damaged: Asset[];

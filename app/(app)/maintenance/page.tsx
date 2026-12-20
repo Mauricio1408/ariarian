@@ -16,7 +16,7 @@ import type { ExportFormat } from "@/lib/export";
 import { Page, PageTitle } from "@/components/shell/topbar";
 import { Button, CountUp, IconButton, Thumb } from "@/components/ui/primitives";
 import { MenuItem, Popover } from "@/components/ui/overlay";
-import { ExportButton, FilterChips, SearchBox, rowMotion, type FilterValue } from "@/components/ui/table";
+import { ExportButton, FilterChips, QueueChip, SearchBox, rowMotion, type FilterValue } from "@/components/ui/table";
 import { ChoiceButton, RecordCard, RecordPagination, RecordSearch } from "@/components/ui/record-kit";
 import { T } from "@/components/ui/motion";
 import { OP_TONE, StatusPill } from "@/components/assets/record";
@@ -55,6 +55,8 @@ function Maintenance() {
   const doExport = useExport();
   const mode = params.get("mode") === "board" ? "board" : "list";
   const resolveId = params.get("resolve");
+  const rawQueue = params.get("queue");
+  const queue = rawQueue === "overdue" || rawQueue === "reported" ? rawQueue : null;
   const [q, setQ] = useState("");
   const [filters, setFilters] = useState<FilterValue>({});
   const [page, setPage] = useState(1);
@@ -71,6 +73,7 @@ function Maintenance() {
     const a = L.asset.get(w.assetId);
     const needle = q.trim().toLowerCase();
     return (!needle || `${a?.name} ${a?.serial} ${w.technician} ${w.id} ${w.summary}`.toLowerCase().includes(needle)) &&
+      (!queue || (queue === "overdue" ? isOverdue(w) : w.stage === "reported")) &&
       (!filters.problem?.length || filters.problem.includes(w.problem)) &&
       (!filters.priority?.length || filters.priority.includes(w.priority)) &&
       (!filters.technician?.length || filters.technician.includes(w.technician)) &&
@@ -83,7 +86,9 @@ function Maintenance() {
     const r = [...open.filter(match)].sort((a, b) => (a.promisedOn ?? "").localeCompare(b.promisedOn ?? ""));
     return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.workOrders, L, q, filters]);
+  }, [state.workOrders, L, q, filters, queue]);
+
+  const queueChip = queue ? <QueueChip label={queue === "overdue" ? "Overdue" : "Awaiting triage"} onClear={() => setParam("queue", null)} /> : null;
 
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   const p = Math.min(page, pages);
@@ -134,6 +139,7 @@ function Maintenance() {
               <ChoiceButton label="Priority" value={(filters.priority?.[0] as Priority) ?? null} options={PRIORITY} onPick={(v) => { setFilters((f) => ({ ...f, priority: v ? [v] : [] })); setPage(1); }} align="right" />
               <ExportButton record onPick={exportQueue} />
             </div>
+            {queueChip && <div className="flex flex-wrap items-center gap-1.5 pt-3">{queueChip}</div>}
             <RecordCard className="mt-6">
               <div className="flex items-center h-[42px] px-4 bg-head text-[12px] leading-[1.4] text-ink-2">
                 <span className="flex-1 min-w-0">Asset</span>
@@ -203,7 +209,7 @@ function Maintenance() {
                 ))}
               </div>
             </div>
-            <FilterChips value={filters} onChange={setFilters} />
+            <FilterChips value={filters} onChange={setFilters} extra={queueChip} />
             <Board orders={state.workOrders.filter(match)} onResolve={(id) => setParam("resolve", id)} onNew={() => setWoModal({ editing: null })}
               onOpen={(id) => { const w = state.workOrders.find((x) => x.id === id); if (w) router.push(`/assets?asset=${w.assetId}`); }} />
           </motion.div>
