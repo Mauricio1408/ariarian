@@ -36,19 +36,20 @@ function useListNav(open: boolean) {
 }
 
 /** Plain list — category (1964:10650), problem type (2020:19152), stage (2020:19151). */
-export function OptionPopup<T extends string>({ open, onClose, options, value, onPick, icons, tones, chips, label, align = "left", width = 200, plus }: {
+export function OptionPopup<T extends string>({ open, onClose, options, value, onPick, icons, tones, chips, label, id, align = "left", width = 200, plus }: {
   open: boolean; onClose: () => void; options: readonly T[]; value?: T | null; onPick: (v: T) => void;
   icons?: Partial<Record<T, LucideIcon>>; tones?: Partial<Record<T, string>>; align?: "left" | "right"; width?: number; plus?: boolean;
   /** Render each option as its full-width colored chip (tones = chip bg + text classes). */
   chips?: boolean;
   /** Accessible name of the listbox. */
   label?: string;
+  id?: string;
 }) {
   const [listRef, onListKey] = useListNav(open);
   if (chips) {
     return (
       <Popover open={open} onClose={onClose} align={align} className="min-w-0 p-1.5 rounded-xl">
-        <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ minWidth: width }} className="w-full flex flex-col gap-1">
+        <div ref={listRef} id={id} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ minWidth: width }} className="w-full flex flex-col gap-1">
           {options.map((o) => {
             const I = icons?.[o] as LucideIcon | undefined;
             const on = value === o;
@@ -68,7 +69,7 @@ export function OptionPopup<T extends string>({ open, onClose, options, value, o
   }
   return (
     <Popover open={open} onClose={onClose} align={align} className="min-w-0 p-0 py-1 rounded-[6px]" >
-      <div ref={listRef} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ minWidth: width }} className="w-full">
+      <div ref={listRef} id={id} onKeyDown={onListKey} role="listbox" aria-label={label} style={{ minWidth: width }} className="w-full">
         {options.map((o) => {
           const I = icons?.[o] as LucideIcon | undefined;
           const on = value === o;

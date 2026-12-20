@@ -15,21 +15,36 @@ export function BarRows({ rows, max, gap = "gap-[13px]", height = 10, showPct, t
   const [hover, setHover] = useState<string | null>(null);
   return (
     <div className={cn("flex flex-col", gap)} onMouseLeave={() => setHover(null)}>
-      {rows.map((r, i) => (
-        <div key={r.key} onMouseEnter={() => setHover(r.key)} onClick={r.onClick}
-          className={cn("group grid items-center gap-x-4 rounded-md -mx-2 px-2 py-0.5 transition-[background-color,opacity] duration-[120ms]",
-            r.onClick && "cursor-pointer", hover && hover !== r.key ? "opacity-55" : "opacity-100", hover === r.key && "bg-tint")}
-          style={{ gridTemplateColumns: showPct ? `${labelW}px 1fr 36px 44px` : `${labelW}px 1fr 36px` }}>
-          <span className={cn(dense ? "t-b2" : "t-b1", "truncate", r.muted ? "text-ink-2" : "text-ink")}>{r.label}</span>
-          <span className="relative rounded-full bg-brand-100 overflow-hidden" style={{ height }}>
-            <motion.span className="absolute inset-y-0 left-0 rounded-full bg-brand-500"
-              initial={{ width: 0 }} animate={{ width: `${(r.value / max) * 100}%` }}
-              transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.05 }} />
-          </span>
-          <span className={cn(dense ? "t-b2" : "t-b1", "text-right tnum")}><CountUp value={r.value} /></span>
-          {showPct && total ? <span className="t-b2 text-ink-2 text-right tnum">{Math.round((r.value / total) * 100)}%</span> : null}
-        </div>
-      ))}
+      {rows.map((r, i) => {
+        const inner = (
+          <>
+            <span className={cn(dense ? "t-b2" : "t-b1", "truncate text-left", r.muted ? "text-ink-2" : "text-ink")}>{r.label}</span>
+            <span className="relative rounded-full bg-brand-100 overflow-hidden" style={{ height }}>
+              <motion.span className="absolute inset-y-0 left-0 rounded-full bg-brand-500"
+                initial={{ width: 0 }} animate={{ width: `${(r.value / max) * 100}%` }}
+                transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.05 }} />
+            </span>
+            <span className={cn(dense ? "t-b2" : "t-b1", "text-right tnum")}><CountUp value={r.value} /></span>
+            {showPct && total ? <span className="t-b2 text-ink-2 text-right tnum">{Math.round((r.value / total) * 100)}%</span> : null}
+          </>
+        );
+        const cls = cn(
+          "group grid items-center gap-x-4 rounded-md -mx-2 px-2 py-0.5 transition-[background-color,opacity] duration-[120ms]",
+          r.onClick && "cursor-pointer focus-ring w-[calc(100%+16px)] text-left",
+          hover && hover !== r.key ? "opacity-55" : "opacity-100",
+          hover === r.key && "bg-tint",
+        );
+        const gridStyle = { gridTemplateColumns: showPct ? `${labelW}px 1fr 36px 44px` : `${labelW}px 1fr 36px` };
+        return r.onClick ? (
+          <button key={r.key} type="button" onMouseEnter={() => setHover(r.key)} onClick={r.onClick} className={cls} style={gridStyle}>
+            {inner}
+          </button>
+        ) : (
+          <div key={r.key} onMouseEnter={() => setHover(r.key)} className={cls} style={gridStyle}>
+            {inner}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -112,9 +127,8 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
           {bars.map((b, i) => {
             const on = hover === b.year || picked === b.year;
             const dim = (hover !== null || (picked ?? null) !== null) && !on;
-            return (
-              <button key={b.year} onMouseEnter={() => setHover(b.year)} onClick={() => onPick?.(picked === b.year ? null : b.year)}
-                className={cn("relative flex flex-col items-center justify-end h-full", onPick && "cursor-pointer")} style={{ width: barW + 24 }}>
+            const content = (
+              <>
                 <motion.span className="t-b2 text-ink tnum mb-1.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: dim ? 0.4 : 1, y: 0 }} transition={{ ...T.page, delay: 0.5 + i * 0.06 }}>
                   {b.n}
                 </motion.span>
@@ -130,7 +144,20 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
                     </motion.span>
                   )}
                 </AnimatePresence>
+              </>
+            );
+            return onPick ? (
+              <button key={b.year} type="button"
+                aria-label={`${b.n} ${b.n === 1 ? "warranty lapses" : "warranties lapse"} in ${b.year}`}
+                onMouseEnter={() => setHover(b.year)} onClick={() => onPick(picked === b.year ? null : b.year)}
+                className="relative flex flex-col items-center justify-end h-full cursor-pointer rounded-sm focus-ring" style={{ width: barW + 24 }}>
+                {content}
               </button>
+            ) : (
+              <div key={b.year} onMouseEnter={() => setHover(b.year)}
+                className="relative flex flex-col items-center justify-end h-full" style={{ width: barW + 24 }}>
+                {content}
+              </div>
             );
           })}
         </div>
@@ -147,13 +174,14 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
 }
 
 /* ── Line chart (Portfolio value over time) ───────────────────── */
-export function LineChart({ series, years, width = 640, height = 230, colors, format }: {
-  series: { key: string; label: string; values: number[] }[]; years: number[]; width?: number; height?: number; colors: string[]; format: (n: number) => string;
+export function LineChart({ series, years, width = 640, height = 230, colors, format, area = false }: {
+  series: { key: string; label: string; values: number[] }[]; years: number[]; width?: number; height?: number; colors: string[]; format: (n: number) => string; area?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = 16_000_000;
   const padL = 56, padB = 28, w = width - padL, h = height - padB;
-  const x = (i: number) => padL + (i / (years.length - 1)) * w;
+  const span = Math.max(1, years.length - 1);
+  const x = (i: number) => padL + (i / span) * w;
   const y = (v: number) => h - (v / max) * h;
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full overflow-visible" onMouseLeave={() => setHover(null)}>
@@ -168,8 +196,19 @@ export function LineChart({ series, years, width = 640, height = 230, colors, fo
       ))}
       {series.map((s, si) => {
         const d = s.values.map((v, i) => `${i ? "L" : "M"} ${x(i)} ${y(v)}`).join(" ");
+        const fillArea = area && si === series.length - 1 && s.values.length > 1;
         return (
           <g key={s.key}>
+            {fillArea && (
+              <motion.path
+                d={`${d} L ${x(s.values.length - 1)} ${h} L ${x(0)} ${h} Z`}
+                fill={colors[si]}
+                fillOpacity={0.08}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
+              />
+            )}
             <motion.path d={d} fill="none" stroke={colors[si]} strokeWidth={2.2} strokeLinejoin="round"
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: EASE, delay: 0.2 + si * 0.2 }} />
             {s.values.map((v, i) => (
@@ -180,7 +219,7 @@ export function LineChart({ series, years, width = 640, height = 230, colors, fo
         );
       })}
       {years.map((yr, i) => (
-        <rect key={yr} x={x(i) - w / (years.length - 1) / 2} y={0} width={w / (years.length - 1)} height={h} fill="transparent" onMouseEnter={() => setHover(i)} />
+        <rect key={yr} x={x(i) - w / span / 2} y={0} width={w / span} height={h} fill="transparent" onMouseEnter={() => setHover(i)} />
       ))}
       <AnimatePresence>
         {hover !== null && (

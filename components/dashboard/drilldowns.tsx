@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { Activity, ArrowRight, Package, Shield, TriangleAlert } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AS_OF } from "@/lib/types";
@@ -46,7 +46,7 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <DashCard id="split" icon={Package} title="Agency Inventory Split" onToggle={onClose} expanded>
+      <DashCard id="split" title="Agency Inventory Split" onToggle={onClose} expanded>
         <div className="px-8 pt-6 pb-7">
           <div className="flex justify-between t-b2 text-ink-2 mb-3"><span>{total} assets across {rows.length} agencies • ranked by count</span><span>As of {monthDay(AS_OF)}, 2026</span></div>
           <BarRows rows={rows.map(([k, n]) => ({ key: k, label: k, value: n, onClick: () => router.push(`/assets?agency=${k}`) }))} max={rows[0][1]} height={14} gap="gap-[14px]" showPct total={total} />
@@ -152,7 +152,7 @@ export function HealthDrill({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <DashCard id="health" icon={Activity} title="Asset Health Status" onToggle={onClose} expanded>
+      <DashCard id="health" title="Asset Health Status" onToggle={onClose} expanded>
         <div className="flex items-center gap-16 px-10 py-10">
           <Donut size={360} stroke={44} hover={hover} onHover={setHover}
             slices={order.map((k) => ({ key: k, label: k, value: counts[k] ?? 0, color: HEALTH_COLOR[k], onClick: () => router.push(`/assets?condition=${k}`) }))}
@@ -225,7 +225,7 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
   const recent = [...damaged].sort((a, b) => (b.lastAudit ?? "").localeCompare(a.lastAudit ?? "")).sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, 6);
   return (
     <div className="flex flex-col gap-6">
-      <DashCard id="attention" icon={TriangleAlert} title="Attention Monitor" onToggle={onClose} expanded>
+      <DashCard id="attention" title="Attention Monitor" onToggle={onClose} expanded>
         <div className="px-8 pt-8 pb-8">
           <p className="flex items-baseline gap-3"><span className="text-[56px] font-bold leading-none tnum"><CountUp value={need} /></span><span className="text-[20px] text-ink-2">of {total} assets need attention — {Math.round((need / total) * 100)}% of the portfolio</span></p>
           <div className="mt-7 mb-6"><Stacked height={18} hover={hover} onHover={setHover} parts={ATTENTION.map((a) => ({ key: a.key, value: counts[a.key] ?? 0, color: a.color }))} /></div>
@@ -295,7 +295,7 @@ export function WarrantyDrill({ onClose }: { onClose: () => void }) {
   const yrs = (a: typeof rows[number]) => Math.max(1, Math.round((new Date(a.warrantyEnd).getTime() - new Date(a.warrantyStart).getTime()) / 3.156e10));
   return (
     <div className="flex flex-col gap-6">
-      <DashCard id="warranty" icon={Shield} title="Warranty Protection Coverage" onToggle={onClose} expanded>
+      <DashCard id="warranty" title="Warranty Protection Coverage" onToggle={onClose} expanded>
         <div className="px-8 pt-6 pb-7">
           <div className="flex items-baseline gap-3"><span className="text-[40px] font-bold tnum"><CountUp value={w.covered} /></span><span className="text-[20px] text-ink-2">of {state.assets.length} assets under warranty • {w.expired} expired</span><span className="ml-auto t-b2 text-ink-2">{year ? <button className="text-brand-600 hover:underline cursor-pointer" onClick={() => setYear(null)}>Showing {year} · clear</button> : "Warranties expiring by year — click a bar to filter"}</span></div>
           <div className="mt-6"><Columns bars={w.bars} highlight={2026} height={280} showYears barW={56} picked={year} onPick={(y) => { setYear(y); setPage(1); }} /></div>

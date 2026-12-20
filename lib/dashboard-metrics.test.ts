@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildSeed } from "@/lib/seed";
 import { overview } from "@/lib/selectors";
 import { AS_OF } from "@/lib/types";
-import { attention, attentionQueue, healthCards, transfersThisQuarter, undecidedDamaged } from "./dashboard-metrics";
+import { attention, attentionQueue, categoryRows, healthCards, recentActivity, transfersThisQuarter, undecidedDamaged } from "./dashboard-metrics";
 
 describe("dashboard-metrics", () => {
   it("computes seed damaged count and value at risk", () => {
@@ -114,5 +114,87 @@ describe("dashboard-metrics", () => {
     const open = new Set(seed.workOrders.filter((w) => w.stage !== "resolved").map((w) => w.assetId));
     expect(list).toHaveLength(attentionQueue(seed).find((i) => i.key === "damaged")!.count);
     expect(list.every((a) => a.operational === "Damaged" && !open.has(a.id))).toBe(true);
+  });
+
+  it("computes categoryRows across all categories with exact seed totals", () => {
+    const rows = categoryRows(buildSeed().assets);
+    expect(rows.map((r) => r.category)).toContain("Essentials");
+    expect(rows.reduce((s, r) => s + r.count, 0)).toBe(72);
+    expect(rows.reduce((s, r) => s + r.value, 0)).toBe(14_948_500);
+    for (let i = 1; i < rows.length; i++) {
+      expect(rows[i - 1].value).toBeGreaterThanOrEqual(rows[i].value);
+    }
+    const hardwareOnly = categoryRows(buildSeed().assets.filter((a) => a.category === "Hardware"));
+    expect(hardwareOnly).toHaveLength(1);
+    expect(hardwareOnly[0].share).toBeCloseTo(1);
+  });
+
+  it("orders recentActivity newest first with stable id tie-break and caps at AS_OF", () => {
+    const seed = buildSeed();
+    const asset = seed.assets[0];
+    const next = {
+      ...seed,
+      audit: [
+        { id: "AU-FUTURE", assetId: asset.id, action: "Registered" as const, byId: seed.employees[0].id, date: "2026-03-15" },
+        { id: "AU-TIE-B", assetId: asset.id, action: "Registered" as const, byId: seed.employees[0].id, date: AS_OF },
+        { id: "AU-TIE-A", assetId: asset.id, action: "Registered" as const, byId: seed.employees[0].id, date: AS_OF },
+        { id: "AU-MISSING", assetId: "DOST-GONE-9999", action: "Registered" as const, byId: seed.employees[0].id, date: AS_OF },
+        ...seed.audit,
+      ],
+    };
+    const items = recentActivity(next, "all", 10);
+    expect(items.every((x) => x.date <= AS_OF)).toBe(true);
+    expect(items.some((x) => x.id === "AU-FUTURE")).toBe(false);
+    expect(items.some((x) => x.id === "AU-MISSING")).toBe(false);
+    expect(items.slice(0, 2).map((x) => x.id)).toEqual(["AU-TIE-A", "AU-TIE-B"]);
+    for (let i = 1; i < items.length; i++) {
+      expect(items[i - 1].date >= items[i].date).toBe(true);
+    }
+  });
+
+  it("filters recentActivity by kind", () => {
+    const seed = buildSeed();
+    const registered = recentActivity(seed, "registered", 6);
+    expect(registered).toHaveLength(6);
+    expect(registered.every((x) => x.kind === "registered")).toBe(true);
+
+    const repairs = recentActivity(seed, "repairs", 6);
+    expect(repairs).toHaveLength(6);
+    expect(repairs.every((x) => x.kind === "reported" || x.kind === "resolved")).toBe(true);
+  });
+
+  it("de-duplicates Reported and Resolved audit entries covered by work orders", () => {
+    const seed = buildSeed();
+    const target = seed.assets[0];
+    const wo = {
+      id: "WO-DEDUP-1",
+      assetId: target.id,
+      problem: "Hardware Failure" as const,
+      summary: "Screen blank",
+      priority: "High" as const,
+      technician: "R. Cruz",
+      stage: "resolved" as const,
+      reportedOn: "2026-03-13",
+      reportedBy: seed.employees[0].id,
+      promisedOn: AS_OF,
+      closedOn: AS_OF,
+      cost: 1200,
+    };
+    const next = {
+      ...seed,
+      workOrders: [wo, ...seed.workOrders],
+      audit: [
+        { id: "AU-DUP-REP", assetId: target.id, action: "Reported" as const, byId: seed.employees[0].id, date: "2026-03-13", note: "Screen blank" },
+        { id: "AU-DUP-RES", assetId: target.id, action: "Resolved" as const, byId: seed.employees[0].id, date: AS_OF, note: "Return to Service" },
+        { id: "AU-UNIQ-REP", assetId: target.id, action: "Reported" as const, byId: seed.employees[0].id, date: "2026-03-14", note: "Separate report" },
+        ...seed.audit,
+      ],
+    };
+    const items = recentActivity(next, "repairs", 20);
+    expect(items.some((x) => x.id === "WO-DEDUP-1:reported")).toBe(true);
+    expect(items.some((x) => x.id === "WO-DEDUP-1:resolved")).toBe(true);
+    expect(items.some((x) => x.id === "AU-DUP-REP")).toBe(false);
+    expect(items.some((x) => x.id === "AU-DUP-RES")).toBe(false);
+    expect(items.some((x) => x.id === "AU-UNIQ-REP")).toBe(true);
   });
 });

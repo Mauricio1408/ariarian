@@ -130,11 +130,28 @@ export function CloseButton({ onClick, className }: { onClick: () => void; class
 }
 
 /** Anchored popover — Sort / Filter / row menus. */
-export function Popover({ open, onClose, children, className, align = "right" }: {
+export function Popover({ open, onClose, children, className, align = "right", id, role, ariaLabel }: {
   open: boolean; onClose: () => void; children: React.ReactNode; className?: string; align?: "left" | "right";
+  id?: string; role?: React.AriaRole; ariaLabel?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEscape(open, onClose, false);
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return;
+    }
+    if (opener.current && (document.activeElement === document.body || ref.current?.contains(document.activeElement))) {
+      opener.current.focus();
+    }
+    opener.current = null;
+  }, [open]);
+  const closeAndRestore = () => {
+    const inside = ref.current?.contains(document.activeElement);
+    onClose();
+    if (inside) queueMicrotask(() => opener.current?.focus());
+  };
+  useEscape(open, closeAndRestore, false);
   useEffect(() => {
     if (!open) return;
     const h = (e: MouseEvent) => { if (ref.current && !ref.current.parentElement?.contains(e.target as Node)) onClose(); };
@@ -144,8 +161,11 @@ export function Popover({ open, onClose, children, className, align = "right" }:
   return (
     <AnimatePresence>
       {open && (
-        <motion.div ref={ref}
-          className={cn("absolute top-[calc(100%+8px)] z-30 min-w-[220px] rounded-xl bg-white shadow-overlay border border-line p-1.5", align === "right" ? "right-0" : "left-0", className)}
+        <motion.div ref={ref} id={id} role={role} aria-label={ariaLabel}
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) onClose();
+          }}
+          className={cn("absolute top-[calc(100%+8px)] z-40 min-w-[220px] rounded-xl bg-white shadow-overlay border border-line p-1.5", align === "right" ? "right-0" : "left-0", className)}
           initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
           transition={T.state} style={{ transformOrigin: align === "right" ? "top right" : "top left" }}>
           {children}
