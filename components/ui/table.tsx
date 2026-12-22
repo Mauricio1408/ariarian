@@ -144,8 +144,8 @@ export function ExportButton({ onPick, record, label = "Export" }: { onPick: (f:
   return (
     <div className="relative">
       {record
-        ? <Button variant="record" size="rec" onClick={() => setOpen((o) => !o)}>{label}</Button>
-        : <Button variant="outline" iconRight={ArrowDown} onClick={() => setOpen((o) => !o)}>{label}</Button>}
+        ? <Button variant="record" size="rec" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>{label}</Button>
+        : <Button variant="outline" iconRight={ArrowDown} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>{label}</Button>}
       <Popover open={open} onClose={() => setOpen(false)} className="min-w-0 w-[110px] p-1 rounded-[6px] bg-[#0b0b0b] border-[#0b0b0b]">
         {items.map(({ f, label, icon }) => (
           <button key={f} onClick={() => { setOpen(false); onPick(f); }}

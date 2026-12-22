@@ -135,6 +135,8 @@ export interface Settings {
   digest: string;
   /** true = always reduce motion. Missing/false = follow the OS setting. */
   reduceMotion?: boolean;
+  /** Dashboard cards turned off in Customize. Missing = all shown. */
+  dashboardHidden?: string[];
   profile: { name: string; email: string; office: string; position: string; division: string };
 }
 

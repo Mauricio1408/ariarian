@@ -151,9 +151,9 @@ export function Checkbox({ checked, indeterminate, onChange, label, className }:
 }
 
 /* ── Toggle ───────────────────────────────────────────────────── */
-export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label?: string }) {
+export function Toggle({ on, onChange, label, id }: { on: boolean; onChange: (v: boolean) => void; label?: string; id?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
+    <button id={id} type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
       className={cn("relative h-[22px] w-[38px] rounded-full p-[3px] cursor-pointer focus-ring transition-colors duration-200 ease-ariarian", on ? "bg-brand-500" : "bg-[#d5dbe0]")}>
       <motion.span layout transition={T.spring} className={cn("block size-4 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)]", on && "ml-auto")} />
     </button>

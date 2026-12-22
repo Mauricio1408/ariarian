@@ -1,4 +1,4 @@
-import type { Asset, Dataset, PhysicalCondition } from "@/lib/types";
+import type { Asset, AssetCategory, Dataset, PhysicalCondition } from "@/lib/types";
 import { AS_OF } from "@/lib/types";
 import { ageMonths, byKey, openOrders, overview, warrantyActive } from "@/lib/selectors";
 import { phpShort } from "@/lib/format";
@@ -57,7 +57,7 @@ export function attentionQueue(d: Dataset): AttentionItem[] {
     {
       key: "warranty",
       label: "Warranties lapsing in 2026",
-      detail: "Renew or plan a replacement",
+      detail: "Renew or replace",
       count: ov.lapsingThisYear,
       action: "View",
       href: "/?view=warranty&year=2026",
@@ -169,4 +169,123 @@ export function transfersThisQuarter(d: Dataset): { count: number; byAgency: [st
   const counts = byKey(withAsset, (e) => assetById.get(e.assetId)!.agency);
   const byAgency = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   return { count: withAsset.length, byAgency };
+}
+
+export interface CategoryRow {
+  category: AssetCategory;
+  count: number;
+  value: number;
+  share: number;
+}
+
+/** Category totals sorted by acquisition cost descending; skips empty categories. */
+export function categoryRows(assets: Asset[]): CategoryRow[] {
+  const totalValue = assets.reduce((s, a) => s + a.cost, 0);
+  const byCat = new Map<AssetCategory, { count: number; value: number }>();
+  for (const a of assets) {
+    const cur = byCat.get(a.category) ?? { count: 0, value: 0 };
+    cur.count += 1;
+    cur.value += a.cost;
+    byCat.set(a.category, cur);
+  }
+  return Array.from(byCat.entries())
+    .map(([category, { count, value }]) => ({
+      category,
+      count,
+      value,
+      share: totalValue > 0 ? value / totalValue : 0,
+    }))
+    .sort((a, b) => b.value - a.value || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0));
+}
+
+export type ActivityFilter = "all" | "registered" | "repairs";
+export type ActivityKind = "registered" | "reported" | "resolved" | "other";
+
+export interface ActivityItem {
+  id: string;
+  assetId: string;
+  kind: ActivityKind;
+  text: string;
+  date: string;
+}
+
+/** Merge audit entries with work orders, de-duplicating overlapping Reported/Resolved rows. */
+export function recentActivity(d: Dataset, kind: ActivityFilter = "all", limit = 6): ActivityItem[] {
+  const assetIds = new Set(d.assets.map((a) => a.id));
+  const empName = new Map(d.employees.map((e) => [e.id, e.name]));
+  const items: ActivityItem[] = [];
+  const covered = new Set<string>();
+
+  for (const w of d.workOrders) {
+    if (!assetIds.has(w.assetId)) continue;
+    if (w.reportedOn <= AS_OF) {
+      covered.add(`${w.assetId}|reported|${w.reportedOn}`);
+      items.push({
+        id: `${w.id}:reported`,
+        assetId: w.assetId,
+        kind: "reported",
+        text: `Issue reported: ${w.problem}`,
+        date: w.reportedOn,
+      });
+    }
+    if (w.stage === "resolved" && w.closedOn && w.closedOn <= AS_OF) {
+      covered.add(`${w.assetId}|resolved|${w.closedOn}`);
+      items.push({
+        id: `${w.id}:resolved`,
+        assetId: w.assetId,
+        kind: "resolved",
+        text: "Repair resolved",
+        date: w.closedOn,
+      });
+    }
+  }
+
+  for (const e of d.audit) {
+    if (!assetIds.has(e.assetId) || e.date > AS_OF) continue;
+    const by = empName.get(e.byId);
+    if (e.action === "Registered") {
+      items.push({
+        id: e.id,
+        assetId: e.assetId,
+        kind: "registered",
+        text: by ? `Registered by ${by}` : "Registered",
+        date: e.date,
+      });
+    } else if (e.action === "Reported") {
+      if (covered.has(`${e.assetId}|reported|${e.date}`)) continue;
+      items.push({
+        id: e.id,
+        assetId: e.assetId,
+        kind: "reported",
+        text: e.note ? `Issue reported: ${e.note}` : "Issue reported",
+        date: e.date,
+      });
+    } else if (e.action === "Resolved") {
+      if (covered.has(`${e.assetId}|resolved|${e.date}`)) continue;
+      items.push({
+        id: e.id,
+        assetId: e.assetId,
+        kind: "resolved",
+        text: "Repair resolved",
+        date: e.date,
+      });
+    } else {
+      items.push({
+        id: e.id,
+        assetId: e.assetId,
+        kind: "other",
+        text: e.note ? `${e.action}: ${e.note}` : by ? `${e.action} by ${by}` : e.action,
+        date: e.date,
+      });
+    }
+  }
+
+  const filtered = kind === "registered"
+    ? items.filter((x) => x.kind === "registered")
+    : kind === "repairs"
+      ? items.filter((x) => x.kind === "reported" || x.kind === "resolved")
+      : items;
+
+  filtered.sort((a, b) => (a.date === b.date ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) : a.date > b.date ? -1 : 1));
+  return filtered.slice(0, limit);
 }

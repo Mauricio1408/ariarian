@@ -2,8 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { Box, Check, CircleAlert, RefreshCw, Reply, X } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Check, CircleAlert, RefreshCw, X } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { Asset, WorkOrder } from "@/lib/types";
@@ -15,9 +14,9 @@ import { T } from "@/components/ui/motion";
 type Outcome = "storage" | "service";
 type Phase = "form" | "saving" | "conflict" | "done";
 
-const OUTCOME: Record<Outcome, { label: string; status: string; icon: LucideIcon; consequence: string }> = {
-  storage: { label: "Move to storage", status: "Standby", icon: Box, consequence: "Keep the asset out of active use." },
-  service: { label: "Return to service", status: "In Use", icon: Reply, consequence: "Make the asset available for active use." },
+const OUTCOME: Record<Outcome, { label: string; status: string; image: string; consequence: string }> = {
+  storage: { label: "Move to storage", status: "Standby", image: "/img/illustrations/storage.svg", consequence: "Keep the asset out of active use." },
+  service: { label: "Return to service", status: "In Use", image: "/img/illustrations/service.svg", consequence: "Make the asset available for active use." },
 };
 
 /** 05 — Resolve Issue (Figma 4773:7938) and 06 — Save Conflict (4773:8021). */
@@ -135,16 +134,8 @@ export function ResolveModal({ woId, onClose }: { woId: string | null; onClose: 
                 <AssetBeingResolved asset={asset} wo={wo} />
                 <div className="flex flex-col gap-3">
                   <p className="text-[14px] font-medium text-deep leading-[1.4]">Choose the new operational status</p>
-                  <div role="radiogroup" aria-label="New operational status" className="grid grid-cols-2 gap-[42px]">
+                  <div role="radiogroup" aria-label="New operational status" className="grid grid-cols-2 gap-4">
                     {(["storage", "service"] as const).map((k) => <Choice key={k} k={k} on={outcome === k} onPick={() => setOutcome(k)} />)}
-                  </div>
-                  <div className="grid grid-cols-2 gap-5 text-[12px] leading-[1.4]">
-                    {(["storage", "service"] as const).map((k) => (
-                      <div key={k} className="flex flex-col gap-1">
-                        <p className={outcome === k ? "text-brand-700" : "text-ink-2"}>{outcome === k && "Selected · "}{OUTCOME[k].label} → {OUTCOME[k].status}</p>
-                        <p className="text-ink-2">{OUTCOME[k].consequence}</p>
-                      </div>
-                    ))}
                   </div>
                   <p className={cn("text-[12px] leading-[1.4]", shake > 0 && !outcome ? "text-bad-text font-medium" : "text-ink-2")}>
                     {shake > 0 && !outcome ? "Choose an operational status before confirming." : "Selection is not saved until you confirm."}
@@ -182,17 +173,21 @@ function AssetBeingResolved({ asset: a, wo }: { asset: Asset; wo: WorkOrder }) {
   );
 }
 
-/** Resolution choice card (Figma "Frame/Default" ↔ "Frame/Variant3"): 83px, icon above a radio label. */
+/** Resolution choice card: an illustration in the sign-in style above a radio label, resulting status and consequence. */
 function Choice({ k, on, onPick }: { k: Outcome; on: boolean; onPick: () => void }) {
-  const { label, icon: I } = OUTCOME[k];
+  const { label, status, image, consequence } = OUTCOME[k];
   return (
-    <motion.button type="button" role="radio" aria-checked={on} onClick={onPick} whileTap={{ scale: 0.985 }} transition={T.hover}
-      className={cn("h-[83px] rounded-[8px] border-2 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors duration-[120ms]",
+    <motion.button type="button" role="radio" aria-checked={on} aria-label={label} aria-describedby={`outcome-${k}`} onClick={onPick} whileTap={{ scale: 0.985 }} transition={T.hover}
+      className={cn("rounded-[12px] border-2 overflow-hidden flex flex-col text-left cursor-pointer transition-colors duration-[120ms] focus-ring",
         on ? "bg-pick border-brand-500" : "bg-white border-n-300 hover:border-rule hover:bg-tint")}>
-      <I size={22} strokeWidth={1.6} className={on ? "text-ink/60" : "text-ink/40"} />
-      <span className={cn("flex items-center gap-1.5 text-[13px] font-bold", on ? "text-brand-700" : "text-n-350")}>
-        <span className={cn("grid place-items-center size-3 rounded-full border", on ? "border-brand-700" : "border-n-350")}>{on && <span className="size-1.5 rounded-full bg-brand-700" />}</span>
-        {label}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image} alt="" draggable={false} className="block w-full h-[176px] object-cover select-none" />
+      <span className="flex items-start gap-2.5 px-4 py-3.5">
+        <span className={cn("grid place-items-center size-[18px] mt-px rounded-full border-2 shrink-0", on ? "border-brand-700" : "border-radio")}>{on && <span className="size-2 rounded-full bg-brand-700" />}</span>
+        <span className="min-w-0">
+          <span className={cn("block text-[14px] font-semibold leading-[1.4]", on ? "text-brand-700" : "text-deep")}>{label}</span>
+          <span id={`outcome-${k}`} className="block text-[12px] text-ink-2 leading-[1.4] mt-0.5">Sets status to {status}. {consequence}</span>
+        </span>
       </span>
     </motion.button>
   );

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="g" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 -9 4.6"/>
+    </filter>
+  </defs>
+  <rect width="480" height="220" fill="#24BDFB"/>
+  <g transform="translate(36 14) scale(0.85)">
+  <path d="M92 40c-24 26 -22 58 6 72 26 13 44 4 62 -2" fill="none" stroke="#F7F8F9" stroke-width="3.5" stroke-linecap="round"/>
+  <g stroke-linejoin="round" stroke-width="8">
+    <path d="M240 72l78 34v66l-78 34-78-34v-66z" fill="#F7F8F9" stroke="#F7F8F9"/>
+    <path d="M240 142l78-34v63l-78 34z" fill="#DCE9F0"/>
+    <path d="M240 78l70 30-70 30-70-30z" fill="#00A3E8" stroke="#00A3E8" stroke-width="2"/>
+    <path d="M162 106l-28 -26 78 -34 28 26z" fill="#F7F8F9" stroke="#F7F8F9" stroke-width="6"/>
+    <path d="M318 106l28 -26 -78 -34 -28 26z" fill="#F7F8F9" stroke="#F7F8F9" stroke-width="6"/>
+  </g>
+  <path d="M182 150l26 11" stroke="#00A3E8" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="330" cy="172" r="27" fill="#00A3E8"/>
+  <path d="M322 161v22M338 161v22" stroke="#F7F8F9" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <rect width="480" height="220" filter="url(#g)" opacity="0.16"/>
+</svg>
