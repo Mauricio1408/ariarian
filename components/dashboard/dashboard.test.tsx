@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { buildSeed, CUSTODIAN_ID, ME_ID } from "@/lib/seed";
 import { StoreProvider } from "@/lib/store";
@@ -43,6 +43,17 @@ describe("Dashboard grid", () => {
     for (const card of DASH_CARDS) {
       expect(screen.getByRole("heading", { name: card.label })).toBeInTheDocument();
     }
+  });
+
+  it.each([
+    ["Total assets", "/assets"],
+    ["Net book value", "/financial-reports"],
+    ["Open work orders", "/maintenance"],
+    ["Under warranty", "/?view=warranty"],
+  ])("links the %s card to %s", (label, href) => {
+    mount();
+    const figures = within(screen.getByRole("region", { name: "Key figures" }));
+    expect(figures.getByRole("link", { name: new RegExp(label) })).toHaveAttribute("href", href);
   });
 
   it("hides cards listed in saved settings.dashboardHidden", async () => {

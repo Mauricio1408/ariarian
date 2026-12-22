@@ -16,6 +16,7 @@ import { OptionPopup } from "@/components/ui/popups";
 import { EASE, T } from "@/components/ui/motion";
 import { BarRows, Columns, Donut, LineChart, Stacked } from "./charts";
 import { DASH_CARDS, useDashCards, type DashCardId } from "./customize";
+import { KpiCards } from "./kpi-cards";
 import { ATTENTION, DashCard, HEALTH_COLOR, useAgencyRows, type View } from "./shared";
 import { AgencyDrill, AttentionDrill, HealthDrill, WarrantyDrill } from "./drilldowns";
 
@@ -42,6 +43,7 @@ export function Dashboard() {
           </motion.div>
         ) : (
           <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+            <KpiCards />
             <Grid onOpen={go} healthTab={healthTab} onHealthTab={setHealthTab} />
           </motion.div>
         )}
