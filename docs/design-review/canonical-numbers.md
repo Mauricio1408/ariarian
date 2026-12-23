@@ -62,6 +62,7 @@ Regenerate: run the selectors against `buildSeed()` (see `lib/dashboard-metrics.
 - [x] Figma Financial Reports `4773:8166` (2026-12-07): KPI cards, depreciation card (₱124,420, ₱5,793,765, 1 asset, 39% bar), category and office tables match code; the Figma-only "Asset Valuation Ledger" table `4850:11903` is hidden, not deleted.
 - [x] Figma Dashboard `4773:1312` (2026-12-20): new KPI strip and Needs attention card match code (72, ₱9.15M, 22, 62; 3 / 12 / 27 / 14); the old KPI row and greeting are hidden, not deleted.
 - [x] Figma Dashboard `4773:1312` (2026-12-20, widgets): two-column cards, new top bar and Customize match code (72, ₱9.15M, 22, 62 of 72; 3 / 12 / 27 / 14; 7 categories incl. Essentials); old KPI strip, tiles and category cards hidden, not deleted.
+- [x] Figma (2026-12-23): KPI Link Cards `4880:16423` on Dashboard `4773:1312` match code (72, ₱9.15M of ₱14.9M, 22 = 12 to triage + 10 in repair, 62 of 72); Resolution Choice `4880:24227` in Resolve issue `4773:7938`; flush sidebar with divider and white pages on every desktop frame. Old layers hidden, not deleted.
 - [x] Notion case study: Attention Monitor values, financial figures (book value, accumulated, monthly depreciation) and the category table.
 
 Still differs (not computed by code, left as is): the Attention Monitor's Maintenance / Standby / In Use /
