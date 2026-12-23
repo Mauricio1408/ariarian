@@ -56,9 +56,9 @@ export function Sidebar() {
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 56 : 248 }}
+      animate={{ width: collapsed ? 58 : 250 }}
       transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-      className="sticky top-0 h-screen shrink-0 bg-canvas flex flex-col z-[35] no-print"
+      className="sticky top-2 m-2 h-[calc(100vh-16px)] shrink-0 bg-canvas border border-outline rounded-[var(--radius-panel)] flex flex-col z-[35] no-print"
     >
       {/* Brand — collapsed (Figma Sidebar · State=Compressed 121:788): the logo doubles as the expand control */}
       <div className={cn("h-14 flex items-center shrink-0", collapsed ? "justify-center" : "px-4 gap-2.5")}>

@@ -25,7 +25,7 @@ export function KpiCards() {
   ];
 
   return (
-    <section aria-label="Key figures" className="grid grid-cols-2 min-[1200px]:grid-cols-4 gap-4 mb-4">
+    <section aria-label="Key figures" className="grid grid-cols-2 min-[1280px]:grid-cols-4 gap-4 mb-4">
       {kpis.map(({ label, value, format, detail, icon: Icon, href }, i) => (
         <motion.div key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={stagger(i, 0, 0.04)}>
           <Link href={href} scroll={href.startsWith("/?") ? false : undefined}

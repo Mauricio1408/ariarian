@@ -48,6 +48,7 @@
 
   /* Record direction (Final Prototype · Selected Direction 4749:*) */
   --color-deep: #102d3b;      /* headings + values */
+  --color-outline: #b9c6cf;   /* sidebar outline: darker than card borders so navigation stands out */
   --color-rule: #dde5ea;      /* card borders + row dividers */
   --color-head: #f5f7f8;      /* column-label band */
   --color-pick: #edf7fb;      /* selected row, PAR note, unsaved draft */
