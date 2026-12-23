@@ -2,7 +2,7 @@
 
 import { animate, motion, useInView, useMotionValue, useReducedMotionConfig, useTransform } from "motion/react";
 import { forwardRef, useEffect, useId, useRef } from "react";
-import { Box, Check, Heart, Monitor, Server, Truck, Tv, Users } from "lucide-react";
+import { Box, Check, Heart, Monitor, Server, Truck, Tv, Users, ChevronsUpDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AssetCategory, OperationalStatus, Priority } from "@/lib/types";
@@ -251,10 +251,13 @@ export function Select({ label, value, onChange, options, className }: { label?:
   return (
     <label htmlFor={id} className={cn("block", className)}>
       {label && <span className="block t-b2 text-ink-2 mb-1.5">{label}</span>}
+      <span className="relative block">
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full h-10 rounded-md border border-line bg-white px-3 text-[15px] text-ink cursor-pointer hover:border-ink-3 focus:outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_var(--color-brand-100)] transition-[border-color,box-shadow] duration-[120ms]">
+        className="appearance-none w-full h-10 rounded-md border border-line bg-white pl-3 pr-9 text-[15px] text-ink cursor-pointer hover:border-ink-3 focus:outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_var(--color-brand-100)] transition-[border-color,box-shadow] duration-[120ms]">
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
+      <ChevronsUpDown size={16} strokeWidth={1.75} aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-2" />
+      </span>
     </label>
   );
 }

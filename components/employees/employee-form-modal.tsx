@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, CircleCheck } from "lucide-react";
+import { ChevronsUpDown, CircleCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FIELD_ICON as F } from "@/lib/field-icons";
 import { useStore } from "@/lib/store";
@@ -27,7 +27,7 @@ function SelectCell({ icon: I, label, placeholder, onClick }: { icon: LucideIcon
     <button type="button" onClick={onClick} className="w-full flex items-center gap-2 h-7 rounded-[8px] border border-line bg-white px-2.5 text-left cursor-pointer hover:border-ink-3 transition-colors">
       <I size={15} strokeWidth={1.5} className="text-ink-2 shrink-0" />
       <span className={cn("flex-1 truncate text-[15px]", !label && "text-ink-3")}>{label || placeholder}</span>
-      <ChevronDown size={16} className="text-ink-2" />
+      <ChevronsUpDown size={16} className="text-ink-2" />
     </button>
   );
 }

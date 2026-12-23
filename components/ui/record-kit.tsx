@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, X, ChevronsUpDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./primitives";
@@ -45,7 +45,7 @@ export function RecordSearch({ value, onChange, placeholder, className }: { valu
   );
 }
 
-/** "Category ▾" — a Record/Button outline that opens a single-choice popup; "All" clears it. */
+/** "Category" with an up/down chevron — a Record/Button outline that opens a single-choice popup; "All" clears it. */
 export function ChoiceButton<T extends string>({ label, value, options, onPick, icons, tones, align = "left" }: {
   label: string; value: T | null; options: readonly T[]; onPick: (v: T | null) => void; icons?: Partial<Record<T | "All", LucideIcon>>; tones?: Partial<Record<T | "All", string>>; align?: "left" | "right";
 }) {
@@ -55,7 +55,7 @@ export function ChoiceButton<T extends string>({ label, value, options, onPick, 
     <div className="relative">
       <Button variant="record" size="rec" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
         className={cn("bg-white border border-line h-9 px-3 rounded-lg text-[13px]", value && "border-brand-500 bg-brand-50")}>
-        {value ? <><span className="text-ink-2">{label}:</span> {value}</> : label} <span aria-hidden className="text-[10px] -ml-1">▾</span>
+        {value ? <><span className="text-ink-2">{label}:</span> {value}</> : label} <ChevronsUpDown size={14} strokeWidth={1.75} aria-hidden className="text-ink-2" />
       </Button>
       <OptionPopup open={open} onClose={() => setOpen(false)} options={all} value={value ?? "All"} icons={icons} chips={!!tones} tones={tones} label={label} align={align}
         onPick={(v) => onPick(v === "All" ? null : (v as T))} />

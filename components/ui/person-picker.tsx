@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronsUpDown, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { Employee } from "@/lib/types";
@@ -50,7 +50,7 @@ export function PersonPicker({ value, onChange, exclude, variant = "field", plac
           {value && <span className={cn("block truncate text-ink-2", card ? "t-b3 mt-0.5" : "hidden")}>{value.position} · {value.office}</span>}
         </span>
         {value && !card && <span className="t-b3 text-ink-3 truncate max-w-[45%]">{value.position}</span>}
-        {!disabled && <ChevronDown size={18} strokeWidth={1.75} className={cn("shrink-0 text-ink-2 transition-transform duration-200", open && "rotate-180")} />}
+        {!disabled && <ChevronsUpDown size={18} strokeWidth={1.75} className="shrink-0 text-ink-2" />}
       </button>
 
       <AnimatePresence>

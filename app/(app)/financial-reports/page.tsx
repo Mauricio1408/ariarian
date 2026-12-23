@@ -3,7 +3,7 @@
 import { FIELD_ICON as F } from "@/lib/field-icons";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Box, ChevronDown, Coins, Plus, X } from "lucide-react";
+import { Box, ChevronsUpDown, Coins, Plus, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -145,10 +145,10 @@ function Chip({ icon: I, label, value, open, onToggle, children }: { icon: Lucid
   const on = value !== "All" && value !== "Any date";
   return (
     <div className="relative">
-      <button onClick={onToggle}
+      <button onClick={onToggle} aria-expanded={open}
         className={cn("flex items-center gap-2 h-9 px-3 rounded-lg border bg-white text-[13px] cursor-pointer transition-colors whitespace-nowrap", on ? "border-brand-400 bg-brand-50" : "border-line hover:border-ink-3")}>
         <I size={15} strokeWidth={1.75} /><span className="text-ink-2">{label}</span><span className="font-medium max-w-[220px] truncate">{value}</span>
-        <ChevronDown size={13} className={cn("text-ink-2 transition-transform duration-200", open && "rotate-180")} />
+        <ChevronsUpDown size={13} className="text-ink-2" />
       </button>
       {children}
     </div>

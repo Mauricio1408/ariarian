@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Pencil, Plus, Trash2, Wrench } from "lucide-react";
+import { ChevronsUpDown, Pencil, Plus, Trash2, Wrench } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { PRIORITY, PROBLEM_TYPE } from "@/lib/types";
@@ -201,7 +201,7 @@ function Maintenance() {
               <div className="ml-auto flex items-center gap-2">
                 {([["office", "Office", [...OFFICES]], ["priority", "Priority", [...PRIORITY]], ["technician", "Technician", technicians]] as [string, string, string[]][]).map(([k, l, opts]) => (
                   <div key={k} className="relative">
-                    <Button className={cn("h-9 rounded-lg text-[13px]", (filters[k]?.length ?? 0) > 0 && "border-brand-300 bg-brand-50")} onClick={() => setMenu(menu === k ? null : k)}>{l}{(filters[k]?.length ?? 0) > 0 && <span className="text-brand-600 tnum">· {filters[k].length}</span>}<ChevronDown size={14} /></Button>
+                    <Button className={cn("h-9 rounded-lg text-[13px]", (filters[k]?.length ?? 0) > 0 && "border-brand-300 bg-brand-50")} onClick={() => setMenu(menu === k ? null : k)}>{l}{(filters[k]?.length ?? 0) > 0 && <span className="text-brand-600 tnum">· {filters[k].length}</span>}<ChevronsUpDown size={14} /></Button>
                     <Popover open={menu === k} onClose={() => setMenu(null)}>
                       {opts.map((o) => <MenuItem key={o} active={filters[k]?.includes(o)} onClick={() => setFilters((f) => ({ ...f, [k]: f[k]?.includes(o) ? f[k].filter((x) => x !== o) : [...(f[k] ?? []), o] }))}>{o}</MenuItem>)}
                     </Popover>

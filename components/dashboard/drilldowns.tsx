@@ -284,7 +284,7 @@ export function WarrantyDrill({ onClose }: { onClose: () => void }) {
   const [year, setYear] = useState<number | null>(() => Number(params.get("year")) || null);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const cols = useColumns("warranty", [{ w: 220, min: 170 }, { w: 165, min: 150 }, { w: 150 }, { w: 150 }, { w: 120 }, { w: "fr" }, { w: 80, min: 72 }]);
+  const cols = useColumns("warranty", [{ w: 206, min: 150 }, { w: 140, min: 140 }, { w: 105 }, { w: 105 }, { w: 92 }, { w: "fr" }, { w: 80, min: 72 }]);
   const rows = useMemo(() => state.assets
     .filter((a) => !year || (warrantyActive(a) && a.warrantyEnd.startsWith(String(year))))
     .filter((a) => !q || `${a.name} ${a.serial} ${a.tag}`.toLowerCase().includes(q.toLowerCase()))

@@ -17,6 +17,9 @@ export type ColumnDef = { w: number | "fr"; min?: number; fixed?: boolean };
 const memory = new Map<string, number[]>();
 const FLEX_MIN = 120;
 const MIN = 72;
+/** Space between columns; each drag handle sits in the middle of it, clear of the labels on both sides. */
+const GAP = 20;
+const HANDLE = 13;
 
 /** Keep the resize cursor and suppress text selection for the whole drag, wherever the pointer goes. */
 function bodyDragging(on: boolean) {
@@ -37,7 +40,7 @@ export function useColumns(id: string, defs: ColumnDef[]) {
     memory.set(id, next);
     setWidths(next);
   };
-  return { id, defs, widths, defaults, update, style: { gridTemplateColumns: template } as React.CSSProperties };
+  return { id, defs, widths, defaults, update, style: { gridTemplateColumns: template, columnGap: GAP } as React.CSSProperties };
 }
 
 export type Columns = ReturnType<typeof useColumns>;
@@ -96,7 +99,8 @@ export function ResizableHeader({ cols, className, children }: { cols: Columns; 
             {resizable && (
               <span role="separator" aria-orientation="vertical" aria-label="Resize column" title="Drag to resize · double-click to reset"
                 onPointerDown={(e) => start(i, e)} onDoubleClick={() => reset(i)} onClick={(e) => e.stopPropagation()}
-                className="absolute -right-[7px] top-1/2 -translate-y-1/2 z-10 h-[70%] w-[13px] grid place-items-center cursor-col-resize touch-none">
+                style={{ width: HANDLE, right: -(GAP + HANDLE) / 2 }}
+                className="absolute top-1/2 -translate-y-1/2 z-10 h-[70%] grid place-items-center cursor-col-resize touch-none">
                 <span className={cn("block w-[2px] h-full rounded-full transition-[background-color,opacity] duration-[120ms]",
                   drag === i ? "bg-brand-500 opacity-100" : "bg-dash opacity-0 group-hover/head:opacity-100 hover:!bg-brand-500")} />
               </span>

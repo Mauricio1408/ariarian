@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Box, ChevronDown, ChevronLeft, ChevronRight, Folder, MoreHorizontal, PhilippinePeso, Plus, User } from "lucide-react";
+import { Box, ChevronsUpDown, ChevronLeft, ChevronRight, Folder, MoreHorizontal, PhilippinePeso, Plus, User } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { CAPITALISATION_THRESHOLD } from "@/lib/types";
@@ -42,7 +42,7 @@ function Employees() {
   const [filters, setFilters] = useState<FilterValue>({});
   const [sort, setSort] = useState<{ key: "name" | "assets" | "value" | "office"; dir: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
-  const cols = useColumns("employees", [{ w: 52, fixed: true }, { w: 232, min: 180 }, { w: 164 }, { w: 190 }, { w: "fr" }, { w: 84 }, { w: 140 }, { w: 104, min: 96 }]);
+  const cols = useColumns("employees", [{ w: 32, fixed: true }, { w: 200, min: 160 }, { w: 120 }, { w: 150 }, { w: "fr" }, { w: 72 }, { w: 112 }, { w: 104, min: 96 }]);
   const [per, setPer] = useState(10);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [transfer, setTransfer] = useState<string[] | null>(null);
@@ -198,7 +198,7 @@ function Employees() {
         </TableScroll>
         <div className="flex items-center h-[50px] px-5 t-b2 text-ink-2">
           <div className="relative">
-            <button onClick={() => setPerOpen((o) => !o)} className="flex items-center gap-1 cursor-pointer hover:text-ink">Rows per page <span className="text-ink ml-1.5">{per}</span><ChevronDown size={13} /></button>
+            <button onClick={() => setPerOpen((o) => !o)} className="flex items-center gap-1 cursor-pointer hover:text-ink">Rows per page <span className="text-ink ml-1.5">{per}</span><ChevronsUpDown size={13} /></button>
             <AnimatePresence>{perOpen && (
               <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="absolute bottom-8 left-20 bg-white rounded-lg shadow-overlay border border-line p-1 z-10">
                 {[6, 10, 20].map((n) => <button key={n} onClick={() => { setPer(n); setPage(1); setPerOpen(false); }} className={cn("block w-14 h-8 rounded-md cursor-pointer hover:bg-tint", n === per && "bg-brand-100 text-brand-700")}>{n}</button>)}

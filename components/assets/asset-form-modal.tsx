@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { ChevronDown, ImagePlus, Pencil, RefreshCw, X } from "lucide-react";
+import { ChevronsUpDown, ImagePlus, Pencil, RefreshCw, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AS_OF, CAPITALISATION_THRESHOLD, OPERATIONAL_STATUS, PHYSICAL_CONDITION } from "@/lib/types";
@@ -63,7 +63,7 @@ function SelectCell({ onToggle, view, onClear, open, error, children }: { onTogg
       <button type="button" disabled={view} onClick={onToggle} className="flex-1 min-w-0 flex items-center h-9 px-2.5 text-left text-[15px] cursor-pointer disabled:cursor-default">{children}</button>
       {!view && (onClear
         ? <button type="button" onClick={onClear} aria-label="Clear value" title="Clear" className="grid place-items-center size-8 mr-0.5 rounded-md text-ink-2 hover:text-ink hover:bg-line/70 cursor-pointer transition-colors"><X size={16} strokeWidth={2} /></button>
-        : <button type="button" onClick={onToggle} aria-label="Choose" className="grid place-items-center size-8 mr-0.5 rounded-md text-ink-2 cursor-pointer"><ChevronDown size={18} strokeWidth={1.75} className={cn("transition-transform duration-200", open && "rotate-180")} /></button>)}
+        : <button type="button" onClick={onToggle} aria-label="Choose" className="grid place-items-center size-8 mr-0.5 rounded-md text-ink-2 cursor-pointer"><ChevronsUpDown size={18} strokeWidth={1.75} /></button>)}
     </div>
   );
 }

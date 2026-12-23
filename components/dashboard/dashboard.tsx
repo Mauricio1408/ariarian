@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useId, useState } from "react";
-import { ArrowRight, ChevronDown, Clock, Inbox, Shield, TriangleAlert } from "lucide-react";
+import { ArrowRight, ChevronsUpDown, Clock, Inbox, Shield, TriangleAlert } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { PhysicalCondition } from "@/lib/types";
@@ -82,7 +82,7 @@ function CardMenu<T extends string>({ value, options, onPick, label, width = 140
         className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-line bg-white shadow-raised text-[13px] font-medium text-ink hover:bg-tint transition-colors duration-[120ms] cursor-pointer whitespace-nowrap focus-ring"
       >
         <span>{value}</span>
-        <ChevronDown size={14} strokeWidth={1.75} className={cn("text-ink-2 transition-transform duration-[150ms]", open && "rotate-180")} />
+        <ChevronsUpDown size={14} strokeWidth={1.75} className="text-ink-2" />
       </button>
       <OptionPopup id={listId} open={open} onClose={() => setOpen(false)} options={options} value={value} onPick={onPick} align="right" width={width} label={label} />
     </div>
