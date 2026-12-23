@@ -12,7 +12,7 @@ import { DashboardActions } from "@/components/dashboard/customize";
 export default function DashboardPage() {
   const { me } = useStore();
   return (
-    <Page crumb="Dashboard" icon={LayoutGrid} canvas title={`Hello, ${me.name.split(" ")[0]}`} sub={longDate(AS_OF)} actions={<DashboardActions />}>
+    <Page crumb="Dashboard" icon={LayoutGrid} title={`Hello, ${me.name.split(" ")[0]}`} sub={longDate(AS_OF)} actions={<DashboardActions />}>
       <Suspense>
         <Dashboard />
       </Suspense>

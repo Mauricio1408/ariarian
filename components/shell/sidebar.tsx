@@ -56,9 +56,9 @@ export function Sidebar() {
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 58 : 250 }}
+      animate={{ width: collapsed ? 57 : 248 }}
       transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-      className="sticky top-2 m-2 h-[calc(100vh-16px)] shrink-0 bg-canvas border border-outline rounded-[var(--radius-panel)] flex flex-col z-[35] no-print"
+      className="sticky top-0 h-screen shrink-0 bg-canvas border-r border-outline flex flex-col z-[35] no-print"
     >
       {/* Brand — collapsed (Figma Sidebar · State=Compressed 121:788): the logo doubles as the expand control */}
       <div className={cn("h-14 flex items-center shrink-0", collapsed ? "justify-center" : "px-4 gap-2.5")}>
@@ -166,7 +166,7 @@ function NavItem({ item, active, collapsed, group }: { item: Item; active: boole
   const I = item.icon;
   const inner = (
     <>
-      {active && <motion.span layoutId={`nav-active-${group}`} transition={T.spring} className="absolute inset-0 rounded-lg bg-white shadow-raised" />}
+      {active && <motion.span layoutId={`nav-active-${group}`} transition={T.spring} className="absolute inset-0 rounded-lg bg-black/[0.07]" />}
       <I size={collapsed ? 18 : 16} strokeWidth={1.75} className="relative shrink-0" />
       {!collapsed && <span className="relative whitespace-nowrap">{item.label}</span>}
       {!!item.badge && (

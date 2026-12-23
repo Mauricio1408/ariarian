@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
 import { Sidebar } from "@/components/shell/sidebar";
 import { ShellProvider } from "@/components/shell/shell-context";
 import { NotificationsPanel } from "@/components/shell/notifications";
@@ -21,12 +20,10 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
 
   return (
     <ShellProvider>
-      <div className="flex min-h-screen bg-canvas">
+      <div data-app-shell className="flex min-h-screen bg-panel">
         <div className={field ? "hidden md:flex" : "contents"}><Sidebar /></div>
-        {/* One inset white panel on the gray canvas (restyle 2026-12). The dashboard's cards sit straight on the canvas. */}
-        <div className="flex-1 min-w-0 md:py-2 md:pr-2">
-          <div className={cn("min-h-full md:min-h-[calc(100vh-16px)]", path !== "/" && "bg-panel md:rounded-[var(--radius-panel)] md:shadow-panel")}>{children}</div>
-        </div>
+        {/* White page, edge to edge. The gray sidebar and its divider line set the navigation apart. */}
+        <div className="flex-1 min-w-0">{children}</div>
       </div>
       <NotificationsPanel />
       <SettingsModal />

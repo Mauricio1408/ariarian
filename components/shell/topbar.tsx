@@ -8,15 +8,15 @@ import { cn } from "@/lib/utils";
 import { T } from "@/components/ui/motion";
 import { useShell } from "./shell-context";
 
-/** `canvas` pages (the dashboard) have no white panel, so the bar drops its border and shows the page title in place of the breadcrumb. */
-interface BarProps { crumb: string; icon: LucideIcon; canvas?: boolean; title?: string; sub?: string; actions?: React.ReactNode }
+/** `title` pages (the dashboard) show a greeting and actions in the bar in place of the breadcrumb. */
+interface BarProps { crumb: string; icon: LucideIcon; title?: string; sub?: string; actions?: React.ReactNode }
 
-export function Topbar({ crumb, icon: I, canvas, title, sub, actions }: BarProps) {
+export function Topbar({ crumb, icon: I, title, sub, actions }: BarProps) {
   const { setNotificationsOpen, openSettings } = useShell();
   const { state } = useStore();
   const unread = state.notifications.some((n) => !n.read);
   return (
-    <header className={cn("flex items-center gap-3 no-print", canvas ? "min-h-16 py-2.5 px-4 flex-wrap gap-y-2 md:py-0 md:h-16 md:flex-nowrap" : "h-14 px-6 border-b border-line")}>
+    <header className={cn("flex items-center gap-3 px-6 border-b border-line no-print", title ? "min-h-16 py-2.5 flex-wrap gap-y-2 md:py-0 md:h-16 md:flex-nowrap" : "h-14")}>
       {title ? (
         <div className="flex items-baseline gap-3 min-w-0">
           <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink whitespace-nowrap text-balance">{title}</h1>
@@ -52,7 +52,7 @@ export function Page({ children, className, ...bar }: BarProps & { children: Rea
     <>
       <Topbar {...bar} />
       <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={T.page}
-        className={cn(bar.canvas ? "px-4 pt-1 pb-10" : "px-6 pt-6 pb-16", className)}>
+        className={cn("px-6 pt-6 pb-16", className)}>
         {children}
       </motion.main>
     </>
