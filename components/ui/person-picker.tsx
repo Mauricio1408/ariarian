@@ -9,26 +9,29 @@ import type { Employee } from "@/lib/types";
 import { Avatar } from "./primitives";
 import { T } from "./motion";
 import { useEscape } from "./overlay";
+import { useAnchored } from "./use-anchored";
 
 /**
  * Custodian / assignee picker. The selected person is always shown with their face,
  * so a custodian field reads the same in a table, a modal and the transfer flow.
  * `variant="field"` sits inside a form row; `variant="card"` is the larger From → To card.
  */
-export function PersonPicker({ value, onChange, exclude, variant = "field", placement = "down", placeholder = "Select a custodian", error, disabled }: {
+export function PersonPicker({ value, onChange, exclude, variant = "field", placeholder = "Select a custodian", error, disabled }: {
   value: Employee | null; onChange: (e: Employee) => void; exclude?: string; variant?: "field" | "card";
-  placement?: "down" | "up"; placeholder?: string; error?: boolean; disabled?: boolean;
+  placeholder?: string; error?: boolean; disabled?: boolean;
 }) {
   const { state } = useStore();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const list = useMemo(() => state.employees
     .filter((e) => e.id !== exclude && e.status !== "Clearance")
     .filter((e) => !q || `${e.name} ${e.id} ${e.office} ${e.position}`.toLowerCase().includes(q.toLowerCase()))
     .slice(0, 8), [state.employees, q, exclude]);
 
   useEscape(open, () => setOpen(false), false);
+  useAnchored(open, panel, { gap: 6, matchWidth: true, onHide: () => setOpen(false) });
   useEffect(() => {
     if (!open) return;
     const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
@@ -55,9 +58,8 @@ export function PersonPicker({ value, onChange, exclude, variant = "field", plac
 
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: placement === "up" ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: placement === "up" ? 4 : -4 }} transition={T.state}
-            className={cn("absolute z-30 left-0 right-0 min-w-[300px] rounded-xl bg-white shadow-overlay border border-line p-1.5",
-              placement === "up" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]")}>
+          <motion.div ref={panel} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={T.state}
+            className="fixed top-0 left-0 z-40 m-0 min-w-[300px] overflow-auto scroll-slim rounded-xl bg-white text-ink shadow-overlay border border-line p-1.5">
             <label className="flex items-center gap-2 h-9 px-2.5 mb-1 rounded-lg bg-tint text-ink-2 focus-within:bg-white focus-within:shadow-[inset_0_0_0_1px_var(--color-brand-300)]">
               <Search size={16} strokeWidth={1.75} />
               <input autoFocus value={q} onChange={(e) => setQ(e.target.value)}

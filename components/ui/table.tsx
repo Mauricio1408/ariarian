@@ -101,7 +101,7 @@ export function FilterMenu({ groups, value, onChange }: { groups: FilterGroup[];
         Filter
         {n > 0 && <span className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-brand-500 text-white text-[11px] tnum">{n}</span>}
       </Button>
-      <Popover open={open} onClose={() => setOpen(false)} className="w-[260px] p-0 rounded-[8px] max-h-[460px] overflow-auto">
+      <Popover open={open} onClose={() => setOpen(false)} maxHeight={460} className="w-[260px] p-0 rounded-[8px]">
         <PopupSearch label="Filter By:" value={q} onChange={setQ} />
         {groups.map((g) => {
           const opts = g.options.filter((o) => o.toLowerCase().includes(q.toLowerCase()));

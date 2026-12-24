@@ -7,6 +7,7 @@ import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { T } from "./motion";
+import { useAnchored } from "./use-anchored";
 import { useFocusTrap } from "./use-focus-trap";
 
 /**
@@ -129,9 +130,9 @@ export function CloseButton({ onClick, className }: { onClick: () => void; class
   );
 }
 
-/** Anchored popover — Sort / Filter / row menus. */
-export function Popover({ open, onClose, children, className, align = "right", id, role, ariaLabel }: {
-  open: boolean; onClose: () => void; children: React.ReactNode; className?: string; align?: "left" | "right";
+/** Anchored popover — Sort / Filter / row menus and field choosers. Opens up or down, wherever it fits on screen. */
+export function Popover({ open, onClose, children, className, align = "right", maxHeight, id, role, ariaLabel }: {
+  open: boolean; onClose: () => void; children: React.ReactNode; className?: string; align?: "left" | "right"; maxHeight?: number;
   id?: string; role?: React.AriaRole; ariaLabel?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -152,6 +153,7 @@ export function Popover({ open, onClose, children, className, align = "right", i
     if (inside) queueMicrotask(() => opener.current?.focus());
   };
   useEscape(open, closeAndRestore, false);
+  useAnchored(open, ref, { align, maxHeight, onHide: onClose });
   useEffect(() => {
     if (!open) return;
     const h = (e: MouseEvent) => { if (ref.current && !ref.current.parentElement?.contains(e.target as Node)) onClose(); };
@@ -165,9 +167,9 @@ export function Popover({ open, onClose, children, className, align = "right", i
           onBlur={(e) => {
             if (e.relatedTarget && !e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) onClose();
           }}
-          className={cn("absolute top-[calc(100%+8px)] z-40 min-w-[220px] rounded-xl bg-white shadow-overlay border border-line p-1.5", align === "right" ? "right-0" : "left-0", className)}
-          initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
-          transition={T.state} style={{ transformOrigin: align === "right" ? "top right" : "top left" }}>
+          className={cn("fixed top-0 left-0 z-40 m-0 min-w-[220px] max-w-[calc(100vw-24px)] overflow-auto scroll-slim rounded-xl bg-white text-ink shadow-overlay border border-line p-1.5", className)}
+          initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}
+          transition={T.state}>
           {children}
         </motion.div>
       )}

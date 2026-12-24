@@ -244,7 +244,7 @@ export function AssetFormModal({ open, asset, mode = asset ? "edit" : "add", onC
                 {view ? (
                   <span className="px-1.5 w-full"><PersonPicker disabled value={custodian} onChange={() => {}} /></span>
                 ) : (
-                  <PersonPicker value={custodian} placement="up" onChange={(e) => { set("custodianId", e.id); set("office", e.office); set("department", e.department); }} />
+                  <PersonPicker value={custodian} onChange={(e) => { set("custodianId", e.id); set("office", e.office); set("department", e.department); }} />
                 )}
               </RecordRow>
               <RecordRow icon={F.department} label="Department">

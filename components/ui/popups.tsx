@@ -75,7 +75,7 @@ export function OptionPopup<T extends string>({ open, onClose, options, value, o
           const on = value === o;
           return (
             <button key={o} type="button" role="option" aria-selected={on} onClick={() => { onPick(o); onClose(); }}
-              className={cn("w-full flex items-center gap-3 h-9 px-3.5 text-[14px] text-left cursor-pointer transition-colors duration-[120ms] focus-ring", on ? "bg-brand-50" : "hover:bg-tint", tones?.[o] ?? "text-ink")}>
+              className={cn("w-full flex items-center gap-3 h-9 px-3.5 text-[14px] text-left cursor-pointer transition-colors duration-[120ms] focus-ring focus-visible:-outline-offset-2", on ? "bg-brand-50" : "hover:bg-tint", tones?.[o] ?? "text-ink")}>
               {I && <I size={20} strokeWidth={1.5} />}
               <span className="flex-1 truncate">{o}</span>
               {on ? <Check size={17} strokeWidth={2.4} className="text-brand-500" /> : plus ? <span className="text-[20px] leading-none text-ink">+</span> : null}
@@ -96,8 +96,8 @@ export function CategoryPopup(props: { open: boolean; onClose: () => void; value
 export function DepartmentPopup({ open, onClose, value, onPick, withAll, align = "left" }: { open: boolean; onClose: () => void; value: string; onPick: (v: string) => void; withAll?: boolean; align?: "left" | "right" }) {
   const list = withAll ? ["All", ...DEPARTMENTS] : [...DEPARTMENTS];
   return (
-    <Popover open={open} onClose={onClose} align={align} className="p-0 py-1 rounded-[6px] border-brand-300">
-      <div className="w-[520px] max-h-[420px] overflow-auto">
+    <Popover open={open} onClose={onClose} align={align} maxHeight={420} className="p-0 py-1 rounded-[6px] border-brand-300">
+      <div className="w-[520px] max-w-full">
         {list.map((d) => {
           const on = value === d;
           return (

@@ -19,6 +19,7 @@ import { ExportButton, FilterChips, FilterMenu, Pager, SearchBox, SortMenu, Th, 
 import { KpiCard } from "@/components/ui/kpi";
 import { BulkBar } from "@/components/ui/bulk-bar";
 import { T } from "@/components/ui/motion";
+import { Popover } from "@/components/ui/overlay";
 import { TransferModal } from "@/components/assets/transfer-modal";
 import { EmployeeDrawer } from "@/components/employees/employee-drawer";
 import { EmployeeFormModal } from "@/components/employees/employee-form-modal";
@@ -199,11 +200,9 @@ function Employees() {
         <div className="flex items-center h-[50px] px-5 t-b2 text-ink-2">
           <div className="relative">
             <button onClick={() => setPerOpen((o) => !o)} className="flex items-center gap-1 cursor-pointer hover:text-ink">Rows per page <span className="text-ink ml-1.5">{per}</span><ChevronsUpDown size={13} /></button>
-            <AnimatePresence>{perOpen && (
-              <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="absolute bottom-8 left-20 bg-white rounded-lg shadow-overlay border border-line p-1 z-10">
+            <Popover open={perOpen} onClose={() => setPerOpen(false)} className="min-w-0 p-1 rounded-lg">
                 {[6, 10, 20].map((n) => <button key={n} onClick={() => { setPer(n); setPage(1); setPerOpen(false); }} className={cn("block w-14 h-8 rounded-md cursor-pointer hover:bg-tint", n === per && "bg-brand-100 text-brand-700")}>{n}</button>)}
-              </motion.div>
-            )}</AnimatePresence>
+            </Popover>
           </div>
           <span className="ml-auto tnum">{rows.length ? (p - 1) * per + 1 : 0}–{(p - 1) * per + shown.length} of {rows.length}</span>
           <div className="flex items-center gap-1 ml-4">
