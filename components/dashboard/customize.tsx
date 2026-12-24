@@ -25,14 +25,22 @@ export const DASH_CARDS = [
 ] as const;
 export type DashCardId = (typeof DASH_CARDS)[number]["id"];
 
+/** Portfolio-wide peso totals follow the Financial Reports limit: custodians don't see them. */
+export function useSeesValuation() {
+  return useStore().state.role === "admin";
+}
+
 /** Which cards are hidden. Saved with the demo settings, so it survives a reload and "Reset demo data" restores every card. */
 export function useDashCards() {
   const { state, dispatch } = useStore();
+  const valuation = useSeesValuation();
   const hidden = state.settings.dashboardHidden ?? [];
+  const cards = DASH_CARDS.filter((c) => valuation || c.id !== "value");
   return {
+    cards,
     isVisible: (id: DashCardId) => !hidden.includes(id),
-    noneVisible: DASH_CARDS.every((c) => hidden.includes(c.id)),
-    allVisible: DASH_CARDS.every((c) => !hidden.includes(c.id)),
+    noneVisible: cards.every((c) => hidden.includes(c.id)),
+    allVisible: cards.every((c) => !hidden.includes(c.id)),
     setVisible: (id: DashCardId, on: boolean) =>
       dispatch({ type: "settings", patch: { dashboardHidden: on ? hidden.filter((x) => x !== id) : [...hidden.filter((x) => x !== id), id] } }),
     showAll: () => dispatch({ type: "settings", patch: { dashboardHidden: [] } }),
@@ -57,7 +65,7 @@ function CustomizeButton() {
               Show all
             </button>
           </div>
-          {DASH_CARDS.map((c) => {
+          {cards.cards.map((c) => {
             const toggleId = `dash-toggle-${c.id}`;
             return (
               <div key={c.id} className="flex items-center h-10 px-2.5 rounded-lg hover:bg-tint transition-colors duration-[120ms] text-[14px] text-ink">

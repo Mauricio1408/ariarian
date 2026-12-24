@@ -32,7 +32,7 @@ function RegistryColGroup({ split }: { split: boolean }) {
 }
 
 const HEAD = {
-  list: [["Asset", "pl-4 pr-3"], ["Category", ""], ["Serial ID", ""], ["Operational status", ""], ["Physical condition", ""], ["Action", "pr-4"]],
+  list: [["Asset", "pl-4 pr-3"], ["Category", "px-4"], ["Serial ID", "px-4"], ["Operational status", ""], ["Physical condition", ""], ["Action", "pr-4"]],
   split: [["Asset", "pl-4 pr-3"], ["Status", ""], ["Condition", "pr-4"]],
 } as const;
 

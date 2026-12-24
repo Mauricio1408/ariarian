@@ -19,6 +19,7 @@ import { FIELD_ICON as F } from "@/lib/field-icons";
 
 import { EASE, T, stagger } from "@/components/ui/motion";
 import { BarRows, Columns, Donut, Stacked } from "./charts";
+import { useSeesValuation } from "./customize";
 import { ATTENTION, DashCard, HEALTH_COLOR, useAgencyRows } from "./shared";
 
 const Sub = ({ children, i = 0, className }: { children: React.ReactNode; i?: number; className?: string }) => (
@@ -30,6 +31,7 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
   const { state } = useStore();
   const router = useRouter();
   const { rows, total } = useAgencyRows();
+  const valuation = useSeesValuation();
   const value = useMemo(() => {
     const m: Record<string, number> = {};
     for (const a of state.assets) m[a.agency] = (m[a.agency] ?? 0) + a.cost;
@@ -53,7 +55,7 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
           <p className="flex items-center gap-2 t-b2 text-ink-2 mt-6"><span className="size-2 rounded-full bg-brand-500" />DOST is the home agency; its institutes and partner departments hold assets under shared programmes.</p>
         </div>
       </DashCard>
-      <div className="grid grid-cols-3 gap-[25px]">
+      <div className={cn("grid gap-[25px]", valuation ? "grid-cols-3" : "grid-cols-2")}>
         <Sub i={0}>
           <h3 className="t-h5">Concentration</h3>
           <p className="t-b3 text-ink-2">How evenly assets are spread</p>
@@ -86,7 +88,7 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
             <p className="mt-3 t-b2 text-ink-2">No agency transfers recorded since Dec 14.</p>
           )}
         </Sub>
-        <Sub i={2}>
+        {valuation && <Sub i={2}>
           <h3 className="t-h5">Value held by agency</h3>
           <p className="t-b3 text-ink-2">Acquisition cost, top three and DOST</p>
           <p className="mt-4 flex items-baseline"><span className="text-[32px] font-bold"><CountUp value={totalValue} format={phpShort} /></span><span className="ml-auto t-b2 text-ink-2">across {rows.length} agencies</span></p>
@@ -101,7 +103,7 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           <p className="t-b3 text-ink-2 mt-4">Remaining {rows.length - valueRows.length} agencies hold {php(remaining)} ({Math.round((remaining / totalValue) * 100)}%).</p>
-        </Sub>
+        </Sub>}
       </div>
     </div>
   );
@@ -213,6 +215,7 @@ const ATTN_DESC: Record<string, string> = {
 };
 
 export function AttentionDrill({ onClose }: { onClose: () => void }) {
+  const valuation = useSeesValuation();
   const { state } = useStore();
   const router = useRouter();
   const [hover, setHover] = useState<string | null>(null);
@@ -249,8 +252,8 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
           <p className="mt-2 flex items-baseline gap-3"><span className="text-[40px] font-bold leading-none tnum"><CountUp value={damaged.length} /></span><span className="t-b1 text-ink-2">assets • {Math.round((damaged.length / total) * 100)}% of portfolio</span></p>
           <p className="t-b2 text-ink-2 mt-2"><span className="text-bad-text">▲ {damagedSince}</span> since Feb 14 • trending the wrong way</p>
           <div className="h-2 rounded-full bg-bad-soft/60 mt-3 overflow-hidden"><motion.div className="h-full bg-bad-chart rounded-full" initial={{ width: 0 }} animate={{ width: `${(damaged.length / total) * 100}%` }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }} /></div>
-          <div className="grid grid-cols-3 gap-2 mt-4">
-            <div><p className="t-b3 text-ink-2">Value at risk</p><p className="t-b1 tnum">{php(atRisk)}</p></div>
+          <div className={cn("grid gap-2 mt-4", valuation ? "grid-cols-3" : "grid-cols-2")}>
+            {valuation && <div><p className="t-b3 text-ink-2">Value at risk</p><p className="t-b1 tnum">{php(atRisk)}</p></div>}
             <div><p className="t-b3 text-ink-2">Reported this quarter</p><p className="t-b1 tnum">{reportedThisQuarter}</p></div>
             <div><p className="t-b3 text-ink-2">Awaiting decision</p><p className="t-b1 tnum">{awaitingDecision}</p></div>
           </div>

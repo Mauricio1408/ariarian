@@ -110,4 +110,14 @@ describe("Dashboard grid", () => {
     const first = seed.employees.find((e) => e.id === employeeId)!.name.split(" ")[0];
     expect(await screen.findByRole("heading", { level: 1, name: `Hello, ${first}` })).toBeInTheDocument();
   });
+
+  it("hides portfolio-wide peso totals from custodians", async () => {
+    const seed = buildSeed();
+    localStorage.setItem(KEY, JSON.stringify({ ...seed, role: "custodian", session: { employeeId: CUSTODIAN_ID, remember: true }, registryEmpty: false, seq: 1 }));
+    mount();
+    await waitFor(() => expect(screen.queryByText("Net book value")).not.toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Portfolio value" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Assets by category" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("₱");
+  });
 });

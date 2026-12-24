@@ -6,6 +6,7 @@ import { Clock } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { shortDate } from "@/lib/format";
+import type { AuditEntry } from "@/lib/types";
 import { useExport } from "@/lib/use-export";
 import { Page, PageTitle } from "@/components/shell/topbar";
 import { Thumb } from "@/components/ui/primitives";
@@ -14,10 +15,16 @@ import { ChoiceButton, RecordCard, RecordDivider, RecordSearch } from "@/compone
 import { AssetReadOnlyModal } from "@/components/assets/asset-panels";
 import { T } from "@/components/ui/motion";
 
+function describe(e: AuditEntry) {
+  if (e.action === "Registered") return null;
+  if (!e.note) return e.action;
+  return e.action === "Transferred" ? `Transferred ${e.note}` : `${e.action}: ${e.note}`;
+}
+
 /**
- * 03 — Equipment Audit Log (Figma 4773:8059). The feed holds asset registrations only — dated source
- * records with the registering officer. Transfers, repairs and status changes stay in the store (they
- * feed the employee history) but are not inferred into this log.
+ * 03 — Equipment Audit Log (Figma 4773:8059). The feed holds the seeded asset registrations plus every
+ * change made in the app since (transfers, repairs, edits). Older seeded lifecycle events only feed the
+ * employee history.
  */
 export default function AuditLogPage() {
   const { state } = useStore();
@@ -29,7 +36,7 @@ export default function AuditLogPage() {
   const [viewing, setViewing] = useState<string | null>(null);
 
   const records = useMemo(() => state.audit
-    .filter((e) => e.action === "Registered")
+    .filter((e) => e.action === "Registered" || e.fresh)
     .map((e) => ({ e, a: L.asset.get(e.assetId), by: L.employee.get(e.byId) }))
     .sort((x, y) => y.e.date.localeCompare(x.e.date)), [state.audit, L]);
 
@@ -39,7 +46,7 @@ export default function AuditLogPage() {
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return records.filter(({ e, a, by }) =>
-      (!needle || `${a?.name} ${a?.serial} ${a?.tag} ${by?.name} ${by?.position}`.toLowerCase().includes(needle)) &&
+      (!needle || `${a?.name} ${a?.serial} ${a?.tag} ${by?.name} ${by?.position} ${describe(e) ?? "Registered"}`.toLowerCase().includes(needle)) &&
       (!year || e.date.startsWith(year)) && (!office || by?.office === office));
   }, [records, q, year, office]);
 
@@ -53,23 +60,23 @@ export default function AuditLogPage() {
 
   return (
     <Page crumb="Audit Log" icon={Clock}>
-      <PageTitle title="Equipment Audit Log" sub="Asset registration records · Dates and registering officers from the source records" />
+      <PageTitle title="Equipment Audit Log" sub="Asset registrations, transfers and changes, with the officer who recorded each one" />
 
       <div className="flex items-center gap-2">
-        <RecordSearch value={q} onChange={setQ} placeholder="Search assets, serial IDs, or registering officers" className="flex-1" />
-        <ChoiceButton label="Registration date" value={year} options={years} onPick={setYear} align="right" />
-        <ExportButton record label="Export records" onPick={(fmt) => doExport("audit-log", ["Registered on", "Asset", "Serial", "Property No.", "Registered by", "Position", "Office"],
-          rows.map(({ e, a, by }) => [e.date, a?.name ?? e.assetId, a?.serial ?? "", e.assetId, by?.name ?? "", by?.position ?? "", by?.office ?? ""]), fmt)} />
+        <RecordSearch value={q} onChange={setQ} placeholder="Search assets, serial IDs, or officers" className="flex-1" />
+        <ChoiceButton label="Date" value={year} options={years} onPick={setYear} align="right" />
+        <ExportButton record label="Export records" onPick={(fmt) => doExport("audit-log", ["Date", "Action", "Asset", "Serial", "Property No.", "Recorded by", "Position", "Office"],
+          rows.map(({ e, a, by }) => [e.date, describe(e) ?? "Registered", a?.name ?? e.assetId, a?.serial ?? "", e.assetId, by?.name ?? "", by?.position ?? "", by?.office ?? ""]), fmt)} />
       </div>
 
       <div className="flex gap-5 items-start mt-6">
-        {/* Chronological registration feed */}
+        {/* Chronological feed */}
         <div className="flex-[0_1_744px] min-w-0">
           <RecordCard className="px-4">
             <AnimatePresence initial={false} mode="popLayout">
               {groups.map(([y, list]) => (
                 <motion.div key={y} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.state}>
-                  <p className="h-7 flex items-end text-[12px] font-semibold uppercase tracking-[0.06em] leading-[1.3] text-brand-700">{y} / Asset registrations</p>
+                  <p className="h-7 flex items-end text-[12px] font-semibold uppercase tracking-[0.06em] leading-[1.3] text-brand-700">{y} / Asset records</p>
                   {list.map(({ e, a, by }) => (
                     <button key={e.id} type="button" onClick={() => a && setViewing(a.id)} disabled={!a}
                       className="relative w-full flex items-center gap-3 h-[61px] border-b border-line text-left cursor-pointer disabled:cursor-default hover:bg-tint transition-colors duration-[120ms]">
@@ -77,7 +84,7 @@ export default function AuditLogPage() {
                       {a ? <Thumb src={a.photo} category={a.category} size={40} className="relative rounded-[6px]" /> : <span className="relative size-10 rounded-[6px] bg-rule" />}
                       <span className="relative flex-1 min-w-0 flex flex-col gap-[3px] leading-[1.4]">
                         <span className="text-[14px] font-medium text-deep truncate">{a ? `${a.name} · ${a.serial}` : "Removed asset"}</span>
-                        <span className="text-[12px] text-ink-2 truncate">{by ? `${by.name} · ${by.position} · ${by.office}` : "Unknown officer"}</span>
+                        <span className="text-[12px] text-ink-2 truncate">{[describe(e), by ? (e.action === "Registered" ? `${by.name} · ${by.position} · ${by.office}` : `by ${by.name}`) : "Unknown officer"].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className={cn("relative w-[92px] shrink-0 text-right text-[12px] leading-[1.4]", e.fresh ? "text-brand-600 font-medium" : "text-ink-2")}>
                         {e.fresh ? "Just now" : shortDate(e.date)}
@@ -88,30 +95,22 @@ export default function AuditLogPage() {
               ))}
             </AnimatePresence>
             {rows.length === 0 && (
-              <p className="py-12 text-center t-b2 text-ink-2">No registrations match{q ? <> “{q}”</> : ""}{year ? ` in ${year}` : ""}{office ? ` at ${office}` : ""}.</p>
+              <p className="py-12 text-center t-b2 text-ink-2">No records match{q ? <> “{q}”</> : ""}{year ? ` in ${year}` : ""}{office ? ` at ${office}` : ""}.</p>
             )}
             <p className="h-[42px] flex items-center text-[12px] text-ink-2 leading-[1.4]">{rows.length} record{rows.length === 1 ? "" : "s"} shown · Newest first</p>
           </RecordCard>
         </div>
 
-        {/* Registration context */}
+        {/* Log context */}
         <div className="flex-1 min-w-[280px] flex flex-col gap-5">
           <RecordCard className="p-5 flex flex-col gap-4">
-            <h2 className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-deep">What these records show</h2>
-            <p className="t-b2 text-ink-2">Each entry records an asset registration—not a transfer, repair or status change.</p>
+            <h2 className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-deep">About this log</h2>
+            <p className="t-b2 text-ink-2">Asset registrations, plus every transfer, repair and edit as it happens.</p>
             <RecordDivider />
-            <p className="text-[12px] text-ink-2 leading-[1.4]">{records.length} dated source records · {span}</p>
-          </RecordCard>
-          <RecordCard className="p-5 flex flex-col gap-4">
-            <h2 className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-deep">Read the evidence</h2>
-            <p className="text-[14px] font-medium text-deep leading-[1.4]">Asset → registering officer → date</p>
-            <p className="t-b2 text-ink-2">Full roles are shown instead of inconsistent abbreviations.</p>
-            <RecordDivider />
-            <h2 className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-deep">No inferred history</h2>
-            <p className="t-b2 text-ink-2">Transfers and condition changes are not added to this feed unless an event is evidenced.</p>
+            <p className="text-[12px] text-ink-2 leading-[1.4]">{records.length} records · {span}</p>
           </RecordCard>
           <RecordCard className="p-5 flex flex-col gap-4 leading-[1.4]">
-            <p className="text-[12px] text-ink-2">OFFICE CONTEXT</p>
+            <p className="text-[12px] text-ink-2">FILTER BY OFFICE</p>
             {offices.map((o) => (
               <button key={o} type="button" onClick={() => setOffice(office === o ? null : o)} aria-pressed={office === o}
                 className={cn("text-left text-[14px] cursor-pointer transition-colors duration-[120ms] hover:text-deep", office === o ? "text-brand-700 font-medium" : "text-ink-2")}>

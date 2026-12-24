@@ -80,10 +80,10 @@ export function AssetDrawer({ assetId, onClose, onTransfer, onEdit, onDelete }: 
           <div className="flex-1 overflow-y-auto scroll-slim px-5 pb-6">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={T.swap} className="space-y-4 pt-5">
-                {tab === "Overview" && <Overview id={a.id} />}
-                {tab === "Service" && <Service id={a.id} />}
-                {tab === "Value" && <Value id={a.id} />}
-                {tab === "Documents" && <Documents id={a.id} onTransfer={() => onTransfer(a.id)} />}
+                {tab === "Overview" && <Overview a={a} />}
+                {tab === "Service" && <Service a={a} />}
+                {tab === "Value" && <Value a={a} />}
+                {tab === "Documents" && <Documents a={a} onTransfer={() => onTransfer(a.id)} />}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -93,9 +93,9 @@ export function AssetDrawer({ assetId, onClose, onTransfer, onEdit, onDelete }: 
   );
 }
 
-function Overview({ id }: { id: string }) {
+// The tabs take the asset itself, not its id: they stay mounted through the exit animation, after a deleted asset has left the store.
+function Overview({ a }: { a: Asset }) {
   const L = useLookups();
-  const a = L.asset.get(id)!;
   const agency = AGENCIES.find((g) => g.code === a.agency);
   const custodian = a.custodianId ? L.employee.get(a.custodianId) : undefined;
   const code = a.category === "Vehicles" ? `VIN-${a.serial.replace(/\D/g, "").padStart(4, "5")}${a.id.slice(-3)}` : a.serial;
@@ -143,10 +143,9 @@ function Overview({ id }: { id: string }) {
 }
 
 /** Figma "Asset Details - Service" (957:3443): a Log Service form, then the service history. */
-function Service({ id }: { id: string }) {
+function Service({ a }: { a: Asset }) {
+  const id = a.id;
   const { state, dispatch, toast } = useStore();
-  const L = useLookups();
-  const a = L.asset.get(id)!;
   const [date, setDate] = useState<string | null>(null);
   const [cost, setCost] = useState("");
   const [provider, setProvider] = useState("");
@@ -197,10 +196,9 @@ function Service({ id }: { id: string }) {
 }
 
 /** Figma "Asset Details - Value" (973:3207): purchase · maintenance · TCO · value retained. */
-function Value({ id }: { id: string }) {
+function Value({ a }: { a: Asset }) {
+  const id = a.id;
   const { state } = useStore();
-  const L = useLookups();
-  const a = L.asset.get(id)!;
   const maint = state.workOrders.filter((w) => w.assetId === id).reduce((s, w) => s + (w.cost ?? 0), 0);
   const retained = bookValue(a) / a.cost;
   const money = (n: number) => <span className="flex items-baseline gap-4"><span>₱</span><span className="tnum">{amount(n)}</span></span>;
@@ -234,11 +232,10 @@ function Value({ id }: { id: string }) {
 }
 
 /** Figma "Asset Details - Documents" (974:3239): an invoice / warranty-card drop zone. */
-function Documents({ id, onTransfer }: { id: string; onTransfer: () => void }) {
+function Documents({ a, onTransfer }: { a: Asset; onTransfer: () => void }) {
+  const id = a.id;
   const { state, dispatch, issueForms, toast } = useStore();
   const router = useRouter();
-  const L = useLookups();
-  const a = L.asset.get(id)!;
   const [over, setOver] = useState(false);
   const [reading, setReading] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);

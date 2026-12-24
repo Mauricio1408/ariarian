@@ -89,7 +89,7 @@ function Reports() {
           )}
         </AnimatePresence>
         {!extra && <motion.button whileTap={{ scale: 0.96 }} onClick={() => { setExtra(true); setMenu("cond"); }} className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-dashed border-ink-3 text-[13px] hover:bg-white cursor-pointer"><Plus size={14} />Add filter</motion.button>}
-        <span className="ml-auto t-b2 text-ink-3 tnum">{assets.length} assets • {php(f.total)}</span>
+        <span className="ml-auto t-b2 text-ink-3 tnum">{assets.length} {assets.length === 1 ? "asset" : "assets"} • {php(f.total)}</span>
         <button onClick={() => { setCat("All"); setOffice("All"); setSince(null); setDept("All"); setCondition("All"); setExtra(false); }} disabled={!filtered}
           className="flex items-center gap-1 t-b2 text-brand-600 disabled:text-ink-3 cursor-pointer disabled:cursor-default ml-2">Reset <X size={15} /></button>
         <div className="ml-1"><ExportButton onPick={(fmt) => doExport("financial-report", ["Property No.", "Asset", "Category", "Department", "Office", "Acquired", "Cost", "Accumulated", "Book value"],
@@ -124,7 +124,7 @@ function Reports() {
           <h2 className="text-[20px] font-medium">Depreciation</h2>
           <p className="t-b2 text-ink-2 mt-1">Straight-line, applied monthly</p>
           <dl className="mt-4 space-y-3.5 t-b2">
-            {[["Method", "Straight-line"], ["Useful life", "10 years"], ["Monthly depreciation", php(f.monthly)], ["Accumulated to date", php(f.accumulated)], ["Average asset age", `${f.avgAge.toFixed(1)} years`], ["Fully depreciated", `${f.fully} assets`]].map(([k, v]) => (
+            {[["Method", "Straight-line"], ["Useful life", "10 years"], ["Monthly depreciation", php(f.monthly)], ["Accumulated to date", php(f.accumulated)], ["Average asset age", `${f.avgAge.toFixed(1)} years`], ["Fully depreciated", `${f.fully} ${f.fully === 1 ? "asset" : "assets"}`]].map(([k, v]) => (
               <div key={k} className="flex"><dt className="text-ink-2">{k}</dt><dd className="ml-auto tnum"><motion.span key={`${vkey}${v}`} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }}>{v}</motion.span></dd></div>
             ))}
           </dl>
@@ -134,7 +134,7 @@ function Reports() {
       </div>
 
       <div className="grid grid-cols-2 gap-5 mt-5">
-        <ValueBars i={2} title="Value by Category" sub={`Acquisition cost across ${assets.length} assets`} rows={byCat} onPick={(c) => setCat(cat === c ? "All" : c)} active={cat} />
+        <ValueBars i={2} title="Value by Category" sub={`Acquisition cost across ${assets.length} ${assets.length === 1 ? "asset" : "assets"}`} rows={byCat} onPick={(c) => setCat(cat === c ? "All" : c)} active={cat} />
         <ValueBars i={3} title="Value by Office" sub="Where the portfolio is held" rows={byOffice} onPick={(o) => setOffice(office === o ? "All" : o)} active={office} total={f.total} />
       </div>
     </>

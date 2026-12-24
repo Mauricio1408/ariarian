@@ -8,24 +8,27 @@ import { finance, overview, warrantyActive } from "@/lib/selectors";
 import { phpShort } from "@/lib/format";
 import { CountUp } from "@/components/ui/primitives";
 import { stagger } from "@/components/ui/motion";
+import { cn } from "@/lib/utils";
+import { useSeesValuation } from "./customize";
 
 interface Kpi { label: string; value: number; format?: (n: number) => string; detail: string; icon: LucideIcon; href: string }
 
-/** The four headline figures. Each card is one link, and the arrow is always visible so it reads as clickable before hover. */
+/** The headline figures: four for the admin, three for custodians (no book value). Each card is one link, and the arrow is always visible so it reads as clickable before hover. */
 export function KpiCards() {
   const { state } = useStore();
+  const valuation = useSeesValuation();
   const o = overview(state);
   const total = state.assets.length;
   const agencies = new Set(state.assets.map((a) => a.agency)).size;
   const kpis: Kpi[] = [
     { label: "Total assets", value: total, detail: `Across ${agencies} ${agencies === 1 ? "agency" : "agencies"}`, icon: Box, href: "/assets" },
-    { label: "Net book value", value: finance(state.assets).book, format: phpShort, detail: `of ${phpShort(o.total)} acquisition cost`, icon: Coins, href: "/financial-reports" },
+    ...(valuation ? [{ label: "Net book value", value: finance(state.assets).book, format: phpShort, detail: `of ${phpShort(o.total)} acquisition cost`, icon: Coins, href: "/financial-reports" }] : []),
     { label: "Open work orders", value: o.needsTriage, detail: `${o.reported} to triage, ${o.inRepair} in repair`, icon: Wrench, href: "/maintenance" },
     { label: "Under warranty", value: state.assets.filter(warrantyActive).length, detail: `of ${total} ${total === 1 ? "asset" : "assets"}`, icon: ShieldCheck, href: "/?view=warranty" },
   ];
 
   return (
-    <section aria-label="Key figures" className="grid grid-cols-2 min-[1280px]:grid-cols-4 gap-4 mb-4">
+    <section aria-label="Key figures" className={cn("grid gap-4 mb-4", valuation ? "grid-cols-2 min-[1280px]:grid-cols-4" : "grid-cols-3")}>
       {kpis.map(({ label, value, format, detail, icon: Icon, href }, i) => (
         <motion.div key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={stagger(i, 0, 0.04)}>
           <Link href={href} scroll={href.startsWith("/?") ? false : undefined}

@@ -406,7 +406,7 @@ function genAudit(assets: Asset[], employees: Employee[]): AuditEntry[] {
     id: `AU-${pad(900 - i)}`, assetId: byName.get(name)!.id, action, byId: E[who], date,
   }));
   const rest = shuffle(assets.filter((a) => !visible.some(([n]) => n === a.name))).slice(0, 38);
-  // The Audit Log page shows registrations only (Figma 4773:8059); these older events feed the employee history.
+  // The Audit Log page skips these older events (it shows registrations and changes made in the app); they feed the employee history.
   const actions: AuditEntry["action"][] = ["Audited", "Transferred", "Updated", "Audited", "Reported"];
   rest.forEach((a, i) => {
     const y = 2024 - Math.floor(i / 16);

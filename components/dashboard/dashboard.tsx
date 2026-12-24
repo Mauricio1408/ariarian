@@ -15,7 +15,7 @@ import { Button, CATEGORY_ICON, CountUp, Thumb } from "@/components/ui/primitive
 import { OptionPopup } from "@/components/ui/popups";
 import { EASE, T } from "@/components/ui/motion";
 import { BarRows, Columns, Donut, LineChart, Stacked } from "./charts";
-import { DASH_CARDS, useDashCards, type DashCardId } from "./customize";
+import { useDashCards, useSeesValuation, type DashCardId } from "./customize";
 import { KpiCards } from "./kpi-cards";
 import { ATTENTION, DashCard, HEALTH_COLOR, useAgencyRows, type View } from "./shared";
 import { AgencyDrill, AttentionDrill, HealthDrill, WarrantyDrill } from "./drilldowns";
@@ -106,8 +106,8 @@ function Grid({ onOpen, healthTab, onHealthTab }: { onOpen: (v: View) => void; h
     );
   }
 
-  const left = DASH_CARDS.filter((c) => c.col === "left" && cards.isVisible(c.id));
-  const right = DASH_CARDS.filter((c) => c.col === "right" && cards.isVisible(c.id));
+  const left = cards.cards.filter((c) => c.col === "left" && cards.isVisible(c.id));
+  const right = cards.cards.filter((c) => c.col === "right" && cards.isVisible(c.id));
   const both = left.length > 0 && right.length > 0;
 
   const renderCard = (id: DashCardId) => {
@@ -147,7 +147,8 @@ const ATTENTION_TONE: Record<AttentionItem["tone"], string> = {
 function NeedsAttentionCard() {
   const { state } = useStore();
   const o = overview(state);
-  const queue = attentionQueue(state);
+  const valuation = useSeesValuation();
+  const queue = attentionQueue(state).map((i) => i.key === "damaged" && !valuation ? { ...i, detail: "Needs a work order" } : i);
   return (
     <DashCard id={null} title="Needs attention" meta={`${o.needsTriage} open ${o.needsTriage === 1 ? "work order" : "work orders"}`}>
       <ul className="@container divide-y divide-line">
@@ -347,10 +348,15 @@ function HealthCard({ onOpen, tab, setTab }: { onOpen: (v: View) => void; tab: H
 function CategoryCard() {
   const { state } = useStore();
   const o = overview(state);
-  const rows = categoryRows(state.assets);
+  const valuation = useSeesValuation();
+  const total = state.assets.length;
+  // Without valuation access the bars rank by asset count instead of cost.
+  const rows = valuation
+    ? categoryRows(state.assets)
+    : categoryRows(state.assets).map((r) => ({ ...r, share: r.count / total })).sort((x, y) => y.count - x.count);
 
   return (
-    <DashCard id={null} title="Assets by category" meta={`${phpShort(o.total)} acquisition cost`} delay={0.1}>
+    <DashCard id={null} title="Assets by category" meta={valuation ? `${phpShort(o.total)} acquisition cost` : `${total} ${total === 1 ? "asset" : "assets"}`} delay={0.1}>
       {rows.length === 0 ? (
         <p className="px-5 py-6 text-[14px] text-ink-2">No assets yet</p>
       ) : (
@@ -370,7 +376,7 @@ function CategoryCard() {
                     <div className="flex items-baseline gap-2">
                       <span className="text-[14px] font-medium text-ink truncate">{r.category}</span>
                       <span className="text-[12px] text-ink-2 tnum whitespace-nowrap">{r.count} {r.count === 1 ? "asset" : "assets"}</span>
-                      <span className="ml-auto text-[14px] font-medium text-ink tnum whitespace-nowrap">{php(r.value)}</span>
+                      {valuation && <span className="ml-auto text-[14px] font-medium text-ink tnum whitespace-nowrap">{php(r.value)}</span>}
                     </div>
                     <div className="h-1.5 rounded-full bg-muted mt-1.5 overflow-hidden">
                       <motion.span
