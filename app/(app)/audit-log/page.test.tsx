@@ -20,6 +20,6 @@ it("starts with the ten registrations and adds a transfer when one is made", asy
   render(<StoreProvider><ShellProvider><TransferButton /><AuditLogPage /></ShellProvider></StoreProvider>);
   expect(await screen.findByText("10 records shown · Newest first")).toBeInTheDocument();
   await userEvent.setup().click(screen.getByText("do transfer"));
-  expect(await screen.findByText(/^Transferred to Mauricio Bergancia · by /)).toBeInTheDocument();
+  expect(await screen.findByText(/^Transferred to Ramon Villanueva · by /)).toBeInTheDocument();
   expect(screen.getByText("11 records shown · Newest first")).toBeInTheDocument();
 });

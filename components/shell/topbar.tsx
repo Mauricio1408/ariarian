@@ -8,25 +8,18 @@ import { cn } from "@/lib/utils";
 import { T } from "@/components/ui/motion";
 import { useShell } from "./shell-context";
 
-/** `title` pages (the dashboard) show a greeting and actions in the bar in place of the breadcrumb. */
-interface BarProps { crumb: string; icon: LucideIcon; title?: string; sub?: string; actions?: React.ReactNode }
+/** The bar names the page; `actions` (the dashboard) sit beside the notification and settings buttons. */
+interface BarProps { crumb: string; icon: LucideIcon; actions?: React.ReactNode }
 
-export function Topbar({ crumb, icon: I, title, sub, actions }: BarProps) {
+export function Topbar({ crumb, icon: I, actions }: BarProps) {
   const { setNotificationsOpen, openSettings } = useShell();
   const { state } = useStore();
   const unread = state.notifications.some((n) => !n.read);
   return (
-    <header className={cn("flex items-center gap-3 px-6 border-b border-line no-print", title ? "min-h-16 py-2.5 flex-wrap gap-y-2 md:py-0 md:h-16 md:flex-nowrap" : "h-14")}>
-      {title ? (
-        <div className="flex items-baseline gap-3 min-w-0">
-          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink whitespace-nowrap text-balance">{title}</h1>
-          {sub && <p className="text-[14px] text-ink-2 truncate">{sub}</p>}
-        </div>
-      ) : (
-        <p className="flex items-center gap-2 text-[14px] font-medium text-ink">
-          <I size={16} strokeWidth={1.75} className="text-ink-2" /> {crumb}
-        </p>
-      )}
+    <header className={cn("flex items-center gap-3 px-6 border-b border-line no-print", actions ? "min-h-16 py-2.5 flex-wrap gap-y-2 md:py-0 md:h-16 md:flex-nowrap" : "h-14")}>
+      <p className="flex items-center gap-2 text-[14px] font-medium text-ink">
+        <I size={16} strokeWidth={1.75} className="text-ink-2" /> {crumb}
+      </p>
       {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
       <div className={cn("flex items-center gap-1", !actions && "ml-auto")}>
         <TopIcon label="Notifications" onClick={() => setNotificationsOpen(true)} icon={Bell} dot={unread} />

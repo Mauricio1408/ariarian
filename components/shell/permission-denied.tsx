@@ -25,7 +25,7 @@ export function PermissionDenied({ what, compact }: { what: string; compact?: bo
       <p className="card-tinted t-b3 text-ink-2 px-4 py-3 mt-4">Need access? Ask your office administrator to raise your role, or request a one-off export.</p>
       <div className="flex items-center justify-center gap-2.5 mt-5">
         <Button variant="primary" onClick={() => router.push("/employees?employee=" + me.id)}>Back to my assets</Button>
-        <Button variant="outline" disabled={requested} onClick={() => { setRequested(true); toast({ title: "Access requested", body: "Mauricio Bergancia will review your request", tone: "good" }); }}>
+        <Button variant="outline" disabled={requested} onClick={() => { setRequested(true); toast({ title: "Access requested", body: "Ramon Villanueva will review your request", tone: "good" }); }}>
           {requested ? "Request sent" : "Request access"}
         </Button>
       </div>

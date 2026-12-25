@@ -48,7 +48,7 @@ type Action =
   | { type: "editWorkOrder"; wo: WorkOrder }
   | { type: "auditPhysicalCount"; assetId: string; condition?: PhysicalCondition; note?: string };
 
-const KEY = "ariarian:v5";
+const KEY = "ariarian:v6";
 
 // Dev only: a preview pane loaded hidden throttles timers, so Motion would crawl — skip animation there.
 if (process.env.NODE_ENV === "development" && typeof window !== "undefined" && (window as unknown as { __ARIARIAN_HIDDEN__?: number }).__ARIARIAN_HIDDEN__) {

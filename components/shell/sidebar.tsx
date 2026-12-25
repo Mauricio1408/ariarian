@@ -107,9 +107,9 @@ export function Sidebar() {
               <MenuButton icon={UserRound} onClick={() => {
                 const next = state.role === "admin" ? "custodian" : "admin";
                 dispatch({ type: "role", role: next }); setMenu(false);
-                toast({ title: next === "custodian" ? "Viewing as Juan Dela Cruz" : "Viewing as Mauricio Bergancia", body: next === "custodian" ? "Property custodian · Financial Reports and Export are restricted" : "Administrative Officer V · full access" });
+                toast({ title: next === "custodian" ? "Viewing as Juan Dela Cruz" : "Viewing as Ramon Villanueva", body: next === "custodian" ? "Property custodian · Financial Reports and Export are restricted" : "Administrative Officer V · full access" });
               }}>
-                View as {state.role === "admin" ? "custodian (Juan Dela Cruz)" : "admin (Mauricio Bergancia)"}
+                View as {state.role === "admin" ? "custodian (Juan Dela Cruz)" : "admin (Ramon Villanueva)"}
               </MenuButton>
               <MenuButton icon={Inbox} onClick={() => { dispatch({ type: "registryEmpty", on: !state.registryEmpty }); setMenu(false); router.push("/assets"); }}>
                 {state.registryEmpty ? "Restore registry" : "Preview empty registry"}

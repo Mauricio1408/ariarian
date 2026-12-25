@@ -51,7 +51,7 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
 
   const save = () => {
     const email = d.email.trim();
-    const e = { name: !d.name.trim(), email: !/@dost\.gov\.ph$/i.test(email), department: !d.department, position: !d.position.trim() };
+    const e = { name: !d.name.trim(), email: !/@example\.com$/i.test(email), department: !d.department, position: !d.position.trim() };
     setErr(e);
     if (Object.values(e).some(Boolean)) { setShake((n) => n + 1); return; }
     setSaving(true);
@@ -97,7 +97,7 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
             </div>
           )}
         </div>
-        {Object.values(err).some(Boolean) && <p className="t-b3 text-bad-text mt-3">Add a name, position, department and an @dost.gov.ph email.</p>}
+        {Object.values(err).some(Boolean) && <p className="t-b3 text-bad-text mt-3">Add a name, position, department and an @example.com email.</p>}
 
         <div className="flex items-center justify-end gap-5 mt-6">
           <button type="button" onClick={onClose} className="text-[16px] font-medium text-ink-2 hover:text-ink cursor-pointer">Cancel</button>

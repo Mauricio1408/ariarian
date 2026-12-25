@@ -13,14 +13,14 @@ import { AuthField, BrandPanel, FormError, IllustratedModal, PillButton, SmallPr
 export default function LoginPage() {
   const router = useRouter();
   const { state, dispatch, hydrated } = useStore();
-  const [email, setEmail] = useState("m.bergancia@dost.gov.ph");
+  const [email, setEmail] = useState("r.villanueva@example.com");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [field, setField] = useState<"email" | "password" | null>(null);
   const [loading, setLoading] = useState(false);
   const [forgot, setForgot] = useState<"form" | "sent" | null>(null);
-  const [resetEmail, setResetEmail] = useState("m.bergancia@dost.gov.ph");
+  const [resetEmail, setResetEmail] = useState("r.villanueva@example.com");
   const [sending, setSending] = useState(false);
 
   useEffect(() => { if (hydrated && state.session) router.replace("/"); }, [hydrated, state.session, router]);
@@ -41,7 +41,7 @@ export default function LoginPage() {
         <h1 className="text-[56px] font-bold tracking-[-0.025em] leading-tight text-center">Welcome Back!</h1>
         <p className="text-[24px] text-ink-2 text-center mt-3">Get back in and manage your department&apos;s assets</p>
         <div className="mt-14 space-y-5">
-          <AuthField label="Work Email" type="email" autoComplete="username" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} error={field === "email"} placeholder="you@dost.gov.ph" />
+          <AuthField label="Work Email" type="email" autoComplete="username" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} error={field === "email"} placeholder="you@example.com" />
           <AuthField label="Password" password autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} error={field === "password"} placeholder="Enter your password" autoFocus />
         </div>
         <div className="flex items-center mt-6">
@@ -54,7 +54,7 @@ export default function LoginPage() {
         <PillButton type="submit" loading={loading} className="mt-6">Log In</PillButton>
         <div className="dash-t mt-14 pt-0 h-px" />
         <p className="text-center text-[16px] mt-28">Need an account? <Link href="/request-access" className="underline underline-offset-2 hover:text-brand-600">Request access</Link></p>
-        <p className="text-center t-b3 text-ink-3 mt-4">Demo: any password · m.bergancia@dost.gov.ph (admin) or juandelacruz@dost.gov.ph (custodian)</p>
+        <p className="text-center t-b3 text-ink-3 mt-4">Demo: any password · r.villanueva@example.com (admin) or juandelacruz@example.com (custodian)</p>
       </motion.form>
 
       <IllustratedModal open={forgot === "form"} onClose={() => setForgot(null)} label="Forgot password" image="/img/illustrations/forgot.jpg"

@@ -21,7 +21,7 @@ export default function RequestAccessPage() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.name.trim() || !f.email.trim()) { setError("Your name and work email are required."); return; }
-    if (!/@dost\.gov\.ph$/i.test(f.email.trim())) { setError("Use your @dost.gov.ph work email."); return; }
+    if (!/@example\.com$/i.test(f.email.trim())) { setError("Use your @example.com work email."); return; }
     if (f.id && !/^DOST-\d{4}-\d{4}$/i.test(f.id.trim())) { setError("Employee ID follows DOST-YYYY-NNNN."); return; }
     setLoading(true);
     setTimeout(() => {
@@ -38,7 +38,7 @@ export default function RequestAccessPage() {
         <div className="mt-12 space-y-5">
           <AuthField label="Full name" value={f.name} onChange={set("name")} placeholder="Juan Dela Cruz" autoFocus />
           <AuthField label="Employee ID" value={f.id} onChange={set("id")} placeholder="DOST-YYYY-NNNN" />
-          <AuthField label="Work email" type="email" value={f.email} onChange={set("email")} placeholder="firstname.lastname@dost.gov.ph" />
+          <AuthField label="Work email" type="email" value={f.email} onChange={set("email")} placeholder="firstname.lastname@example.com" />
           <AuthField label="Office" value={f.office} onChange={set("office")} placeholder="DOST Central Office" />
         </div>
         <FormError msg={error} />

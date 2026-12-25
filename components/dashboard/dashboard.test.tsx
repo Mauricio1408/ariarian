@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 // jsdom has no IntersectionObserver; CountUp waits for one.
 vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
 
-const KEY = "ariarian:v5";
+const KEY = "ariarian:v6";
 
 function save(settings: object) {
   const seed = buildSeed();
@@ -103,12 +103,11 @@ describe("Dashboard grid", () => {
     });
   });
 
-  it.each([["admin", ME_ID], ["custodian", CUSTODIAN_ID]])("greets the signed-in %s by first name", async (role, employeeId) => {
+  it.each([["admin", ME_ID], ["custodian", CUSTODIAN_ID]])("opens with the triage count for the %s", async (role, employeeId) => {
     const seed = buildSeed();
     localStorage.setItem(KEY, JSON.stringify({ ...seed, role, session: { employeeId, remember: true }, registryEmpty: false, seq: 1 }));
     render(<StoreProvider><ShellProvider><DashboardPage /></ShellProvider></StoreProvider>);
-    const first = seed.employees.find((e) => e.id === employeeId)!.name.split(" ")[0];
-    expect(await screen.findByRole("heading", { level: 1, name: `Hello, ${first}` })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "22 assets need triage today" })).toBeInTheDocument();
   });
 
   it("hides portfolio-wide peso totals from custodians", async () => {

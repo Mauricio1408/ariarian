@@ -3,16 +3,19 @@
 import { Suspense } from "react";
 import { LayoutGrid } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { overview } from "@/lib/selectors";
 import { AS_OF } from "@/lib/types";
 import { longDate } from "@/lib/format";
-import { Page } from "@/components/shell/topbar";
+import { Page, PageTitle } from "@/components/shell/topbar";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { DashboardActions } from "@/components/dashboard/customize";
 
 export default function DashboardPage() {
-  const { me } = useStore();
+  const { state } = useStore();
+  const open = overview(state).needsTriage;
   return (
-    <Page crumb="Dashboard" icon={LayoutGrid} title={`Hello, ${me.name.split(" ")[0]}`} sub={longDate(AS_OF)} actions={<DashboardActions />}>
+    <Page crumb="Dashboard" icon={LayoutGrid} actions={<DashboardActions />}>
+      <PageTitle title={`${open} ${open === 1 ? "asset needs" : "assets need"} triage today`} sub={longDate(AS_OF)} />
       <Suspense>
         <Dashboard />
       </Suspense>

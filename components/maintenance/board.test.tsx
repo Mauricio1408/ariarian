@@ -67,7 +67,7 @@ describe("Board keyboard path", () => {
       expect(within(inRepairCol).getByText("11")).toBeInTheDocument();
     });
 
-    const saved = JSON.parse(localStorage.getItem("ariarian:v5")!);
+    const saved = JSON.parse(localStorage.getItem("ariarian:v6")!);
     expect(saved.workOrders.find((w: { id: string }) => w.id === "WO-1001").stage).toBe("in_repair");
 
     const statusRegion = screen.getByRole("status");
@@ -95,7 +95,7 @@ describe("Board keyboard path", () => {
     expect(onResolve).toHaveBeenCalledTimes(1);
     expect(onResolve).toHaveBeenCalledWith("WO-1001");
     expect(within(reportedCol).getByText("12")).toBeInTheDocument();
-    const saved = JSON.parse(localStorage.getItem("ariarian:v5")!);
+    const saved = JSON.parse(localStorage.getItem("ariarian:v6")!);
     expect(saved.workOrders.find((w: { id: string }) => w.id === "WO-1001").stage).toBe("reported");
   });
 

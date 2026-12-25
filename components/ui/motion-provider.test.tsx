@@ -8,7 +8,7 @@ import { PreferencesTab } from "@/components/shell/settings-modal";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
-const KEY = "ariarian:v5";
+const KEY = "ariarian:v6";
 
 function save(settings: object) {
   const seed = buildSeed();
