@@ -4,23 +4,49 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Box, Clock, Coins, LayoutGrid, LogOut, PanelLeft, PanelLeftOpen, RotateCcw, Settings, User, UserRound, Inbox, Wrench } from "lucide-react";
+import { Bell, Box, Clock, Coins, LayoutGrid, LogOut, PanelLeft, PanelLeftOpen, RotateCcw, ScanLine, Settings, User, UserRound, Inbox, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { openOrders } from "@/lib/selectors";
 import { Avatar } from "@/components/ui/primitives";
 import { T } from "@/components/ui/motion";
-import { useEscape } from "@/components/ui/overlay";
+import { CloseButton, Drawer, useEscape } from "@/components/ui/overlay";
 import { useShell } from "./shell-context";
 
 interface Item { href: string; label: string; icon: LucideIcon; badge?: number; badgeTone?: "warn" | "brand"; match?: (p: string) => boolean; onClick?: () => void }
 
 export function Sidebar() {
+  const { collapsed } = useShell();
+  return (
+    <motion.aside
+      initial={false}
+      animate={{ width: collapsed ? 57 : 248 }}
+      transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+      className="sticky top-0 h-screen shrink-0 bg-canvas border-r border-outline hidden md:flex flex-col z-[35] no-print"
+    >
+      <SidebarBody collapsed={collapsed} />
+    </motion.aside>
+  );
+}
+
+/** The same navigation as a slide-out panel on phones. */
+export function PhoneMenu() {
+  const { menuOpen, setMenuOpen } = useShell();
+  const close = () => setMenuOpen(false);
+  return (
+    <Drawer open={menuOpen} onClose={close} side="left" width={288} label="Menu" className="bg-canvas">
+      <SidebarBody collapsed={false} onClose={close} />
+    </Drawer>
+  );
+}
+
+/** `onClose` is set inside the phone menu, which closes as soon as something is picked. */
+function SidebarBody({ collapsed, onClose }: { collapsed: boolean; onClose?: () => void }) {
   const path = usePathname();
   const router = useRouter();
   const { state, me, dispatch, toast } = useStore();
-  const { collapsed, setCollapsed, setNotificationsOpen, openSettings, notificationsOpen, settingsTab } = useShell();
+  const { setCollapsed, setNotificationsOpen, openSettings, notificationsOpen, settingsTab } = useShell();
   const [menu, setMenu] = useState(false);
   const account = useRef<HTMLDivElement>(null);
   useEscape(menu, () => setMenu(false), false);
@@ -42,6 +68,8 @@ export function Sidebar() {
     { href: "/audit-log", label: "Audit Log", icon: Clock },
     { href: "/maintenance", label: "Maintenance", icon: Wrench, badge: triage, badgeTone: "warn" },
     { href: "/financial-reports", label: "Financial Reports", icon: Coins },
+    // Counting is done on site with a phone, so only the phone menu lists it.
+    ...(onClose ? [{ href: "/physical-count", label: "Physical Count", icon: ScanLine }] : []),
   ];
   const support: Item[] = [
     { href: "#notifications", label: "Notifications", icon: Bell, badge: unread, badgeTone: "brand", onClick: () => setNotificationsOpen(true) },
@@ -54,12 +82,10 @@ export function Sidebar() {
   };
   const overlayOpen = notificationsOpen || settingsTab !== null;
 
+  const group = onClose ? "phone" : "bar";
+
   return (
-    <motion.aside
-      animate={{ width: collapsed ? 57 : 248 }}
-      transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-      className="sticky top-0 h-screen shrink-0 bg-canvas border-r border-outline flex flex-col z-[35] no-print"
-    >
+    <>
       {/* Brand — collapsed (Figma Sidebar · State=Compressed 121:788): the logo doubles as the expand control */}
       <div className={cn("h-14 flex items-center shrink-0", collapsed ? "justify-center" : "px-4 gap-2.5")}>
         {collapsed ? (
@@ -72,29 +98,29 @@ export function Sidebar() {
           </button>
         ) : (
           <>
-            <Link href="/" className="flex items-center gap-2.5 min-w-0 focus-ring rounded-md">
+            <Link href="/" onClick={onClose} className="flex items-center gap-2.5 min-w-0 focus-ring rounded-md">
               <span className="grid place-items-center size-7 rounded-[7px] bg-brand-100 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/img/logo.svg" alt="" width={18} height={18} />
               </span>
               <span className="text-[16px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink">DOST Ari<span className="text-brand-500">Arian</span></span>
             </Link>
-            <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" title="Collapse sidebar"
+            {onClose ? <CloseButton onClick={onClose} className="ml-auto -mr-1.5" /> : <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" title="Collapse sidebar"
               className="ml-auto grid place-items-center size-7 rounded-md text-ink-2 hover:text-ink hover:bg-black/[0.04] transition-colors duration-[120ms] cursor-pointer focus-ring">
               <PanelLeft size={16} strokeWidth={1.75} />
-            </button>
+            </button>}
           </>
         )}
       </div>
 
       <Section label="Main Navigation" collapsed={collapsed}>
-        {main.map((i) => <NavItem key={i.href} item={i} active={!overlayOpen && isActive(i)} collapsed={collapsed} group="main" />)}
+        {main.map((i) => <NavItem key={i.href} item={i} active={!overlayOpen && isActive(i)} collapsed={collapsed} group={`main-${group}`} onPick={onClose} />)}
       </Section>
 
       <div className="flex-1" />
 
       <Section label="Support" collapsed={collapsed}>
-        {support.map((i) => <NavItem key={i.href} item={i} active={isActive(i)} collapsed={collapsed} group="support" />)}
+        {support.map((i) => <NavItem key={i.href} item={i} active={isActive(i)} collapsed={collapsed} group={`support-${group}`} onPick={onClose} />)}
       </Section>
 
       {/* Profile card → demo controls */}
@@ -107,7 +133,7 @@ export function Sidebar() {
               <MenuButton icon={UserRound} onClick={() => {
                 const next = state.role === "admin" ? "custodian" : "admin";
                 dispatch({ type: "role", role: next }); setMenu(false);
-                toast({ title: next === "custodian" ? "Viewing as Juan Dela Cruz" : "Viewing as Ramon Villanueva", body: next === "custodian" ? "Property custodian · Financial Reports and Export are restricted" : "Administrative Officer V · full access" });
+                toast({ title: next === "custodian" ? "Viewing as Juan Dela Cruz" : "Viewing as Ramon Villanueva", body: next === "custodian" ? "View records, report issues and count assets" : "Administrative Officer V · full access" });
               }}>
                 View as {state.role === "admin" ? "custodian (Juan Dela Cruz)" : "admin (Ramon Villanueva)"}
               </MenuButton>
@@ -138,7 +164,7 @@ export function Sidebar() {
           {collapsed && !menu && <RailTip>{me.name}</RailTip>}
         </motion.button>
       </div>
-    </motion.aside>
+    </>
   );
 }
 
@@ -162,7 +188,7 @@ function RailTip({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NavItem({ item, active, collapsed, group }: { item: Item; active: boolean; collapsed: boolean; group: string }) {
+function NavItem({ item, active, collapsed, group, onPick }: { item: Item; active: boolean; collapsed: boolean; group: string; onPick?: () => void }) {
   const I = item.icon;
   const inner = (
     <>
@@ -181,12 +207,12 @@ function NavItem({ item, active, collapsed, group }: { item: Item; active: boole
     </>
   );
   const name = collapsed ? (item.badge ? `${item.label}, ${item.badge}` : item.label) : undefined;
-  const cls = cn("group relative flex items-center gap-2.5 rounded-lg text-[14px] focus-ring", collapsed ? "size-9 justify-center" : "h-8 px-2.5",
+  const cls = cn("group relative flex items-center gap-2.5 rounded-lg text-[14px] focus-ring", collapsed ? "size-9 justify-center" : onPick ? "h-11 px-2.5" : "h-8 px-2.5",
     "transition-colors duration-[120ms] ease-ariarian", active ? "text-ink font-medium" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink");
   return item.onClick ? (
-    <button onClick={item.onClick} className={cn(cls, "cursor-pointer text-left")} aria-label={name}>{inner}</button>
+    <button onClick={() => { onPick?.(); item.onClick!(); }} className={cn(cls, "cursor-pointer text-left")} aria-label={name}>{inner}</button>
   ) : (
-    <Link href={item.href} className={cls} aria-label={name} aria-current={active ? "page" : undefined}>{inner}</Link>
+    <Link href={item.href} onClick={onPick} className={cls} aria-label={name} aria-current={active ? "page" : undefined}>{inner}</Link>
   );
 }
 

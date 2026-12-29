@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { FileText } from "lucide-react";
 import { useLookups, useStore } from "@/lib/store";
+import { useCanManage } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { CAPITALISATION_THRESHOLD } from "@/lib/types";
 import { longDate, monthDay, php, shortDate } from "@/lib/format";
@@ -17,6 +18,7 @@ type Tab = "assets" | "forms" | "history";
 
 export function EmployeeDrawer({ employeeId, onClose, onTransfer, onEdit }: { employeeId: string | null; onClose: () => void; onTransfer: (assetIds: string[]) => void; onEdit: (id: string) => void }) {
   const { state, issueForms, toast, dispatch } = useStore();
+  const manage = useCanManage();
   const L = useLookups();
   const router = useRouter();
   const e = employeeId ? L.employee.get(employeeId) : undefined;
@@ -57,11 +59,11 @@ export function EmployeeDrawer({ employeeId, onClose, onTransfer, onEdit }: { em
             {e.status === "Clearance" && (
               <div className="mt-4 rounded-lg bg-bad-soft/40 px-3 py-2.5 t-b3 text-bad-text flex items-center gap-3">
                 <span className="flex-1">{held.length ? `Clearance closes when all ${held.length} assets are transferred — deadline ${monthDay(e.clearanceDeadline ?? "2026-03-27")}.` : "All assets returned. Clearance can be closed."}</span>
-                {held.length === 0 && <Button size="sm" variant="primary" onClick={() => { dispatch({ type: "upsertEmployee", employee: { ...e, status: "Active" }, isNew: false }); toast({ title: `${e.name} cleared`, tone: "good" }); }}>Close clearance</Button>}
+                {manage && held.length === 0 && <Button size="sm" variant="primary" onClick={() => { dispatch({ type: "upsertEmployee", employee: { ...e, status: "Active" }, isNew: false }); toast({ title: `${e.name} cleared`, tone: "good" }); }}>Close clearance</Button>}
               </div>
             )}
           </header>
-          <div className="grid grid-cols-3 px-4 py-4 border-b border-line">
+          <div className="grid grid-cols-[auto_auto_auto] sm:grid-cols-3 gap-x-3 px-4 py-4 border-b border-line">
             <div><p className="t-b3 text-ink-2">Assets</p><p className="text-[20px] font-semibold tnum">{held.length}</p></div>
             <div><p className="t-b3 text-ink-2">Accountable value</p><p className="text-[20px] font-semibold tnum">{php(total)}</p></div>
             <div><p className="t-b3 text-ink-2">Last audit</p><p className="text-[20px] font-semibold">{shortDate(e.lastAudit ?? "2026-03-01")}</p></div>
@@ -114,11 +116,11 @@ export function EmployeeDrawer({ employeeId, onClose, onTransfer, onEdit }: { em
               </motion.div>
             </AnimatePresence>
           </div>
-          <footer className="flex gap-2.5 px-6 py-5 border-t border-line">
+          {manage && <footer className="flex flex-wrap gap-2.5 px-6 py-5 border-t border-line">
             <Button variant="primary" className="flex-1 h-10" disabled={!held.length} onClick={() => onTransfer(held.map((a) => a.id))}>Transfer assets</Button>
             <Button className="flex-1 h-10" disabled={!held.length} onClick={generate}>Generate PAR / ICS</Button>
             <Button className="flex-1 h-10" onClick={() => onEdit(e.id)}>Edit</Button>
-          </footer>
+          </footer>}
         </>
       )}
     </Drawer>

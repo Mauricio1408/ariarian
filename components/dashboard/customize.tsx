@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useExport } from "@/lib/use-export";
+import { useCanManage } from "@/lib/permissions";
 import { php } from "@/lib/format";
 import { finance, overview, warrantyActive } from "@/lib/selectors";
 import { attentionQueue } from "@/lib/dashboard-metrics";
@@ -84,6 +85,7 @@ function CustomizeButton() {
 export function DashboardActions() {
   const { state } = useStore();
   const doExport = useExport();
+  const manage = useCanManage();
   const o = overview(state);
   const total = state.assets.length;
   return (
@@ -99,7 +101,7 @@ export function DashboardActions() {
         ], fmt);
       }} />
       <Suspense><CustomizeButton /></Suspense>
-      <Link href="/assets?new=1" className="inline-flex items-center h-9 px-3.5 rounded-lg bg-brand-action text-white text-[13px] font-medium whitespace-nowrap hover:bg-brand-action-hover transition-colors duration-[120ms] focus-ring">Add asset</Link>
+      {manage && <Link href="/assets?new=1" className="inline-flex items-center h-9 px-3.5 rounded-lg bg-brand-action text-white text-[13px] font-medium whitespace-nowrap hover:bg-brand-action-hover transition-colors duration-[120ms] focus-ring">Add asset</Link>}
     </>
   );
 }

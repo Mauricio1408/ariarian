@@ -77,7 +77,7 @@ export function RecordPagination({ page, pages, from, to, total, noun, per, onPa
   page: number; pages: number; from: number; to: number; total: number; noun: string; per: number; onPage: (p: number) => void;
 }) {
   return (
-    <div className="flex items-center justify-between p-4 leading-[1.4]">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-4 leading-[1.4]">
       <p className="text-[12px] text-ink-2 tnum">{total ? `${from}–${to}` : 0} of {total} {noun} · {per} per page</p>
       <div className="flex items-center gap-1 text-[14px] font-medium text-deep tnum">
         <button type="button" onClick={() => onPage(page - 1)} disabled={page <= 1} aria-label="Previous page"

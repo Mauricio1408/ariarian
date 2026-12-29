@@ -11,7 +11,7 @@ export function BulkBar({ count, actions, onClear }: { count: number; actions: {
     <AnimatePresence>
       {count > 0 && (
         <motion.div initial={{ y: 80, opacity: 0, x: "-50%" }} animate={{ y: 0, opacity: 1, x: "-50%" }} exit={{ y: 80, opacity: 0, x: "-50%" }} transition={T.spring}
-          className="fixed bottom-6 left-[calc(50%+154px)] z-30 flex items-center gap-1.5 rounded-xl bg-[#111] text-white pl-4 pr-2 py-2 shadow-overlay no-print">
+          className="fixed bottom-6 left-1/2 xl:left-[calc(50%+154px)] z-30 flex flex-wrap md:flex-nowrap justify-center w-max max-w-[calc(100vw-24px)] items-center gap-1.5 rounded-xl bg-[#111] text-white pl-4 pr-2 py-2 shadow-overlay no-print">
           <span className="text-[15px] pr-3 border-r border-white/20 mr-1 tnum whitespace-nowrap">
             {count} selected
           </span>

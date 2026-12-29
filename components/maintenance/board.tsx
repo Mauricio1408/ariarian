@@ -6,6 +6,7 @@ import { ArrowRightLeft, Plus } from "lucide-react";
 import { movesFor } from "@/lib/board-moves";
 import { useLookups, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { useMedia } from "@/lib/use-media";
 import type { WorkOrder, WorkOrderStage } from "@/lib/types";
 import { deadline, DATE_TIER_CLASS, monthDay, php } from "@/lib/format";
 import { Avatar, IconButton, PriorityPill, Thumb } from "@/components/ui/primitives";
@@ -20,7 +21,8 @@ const COLS: { stage: WorkOrderStage; title: string; sub: string; dot: string }[]
 
 const STAGE_TITLE = Object.fromEntries(COLS.map((c) => [c.stage, c.title])) as Record<WorkOrderStage, string>;
 
-export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[]; onResolve: (id: string) => void; onNew: () => void; onOpen: (id: string) => void }) {
+/** `readOnly` (custodians): cards open the asset record and cannot be moved or resolved. */
+export function Board({ orders, onResolve, onNew, onOpen, readOnly }: { orders: WorkOrder[]; readOnly?: boolean; onResolve: (id: string) => void; onNew: () => void; onOpen: (id: string) => void }) {
   const { dispatch, toast } = useStore();
   const [over, setOver] = useState<WorkOrderStage | null>(null);
   const [refocus, setRefocus] = useState<string | null>(null);
@@ -55,7 +57,7 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
 
   return (
     <LayoutGroup>
-      <div className="grid grid-cols-3 gap-10 mt-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mt-6">
         {COLS.map((c) => {
           const { list, shown } = visible(c.stage);
           const isOver = Boolean(over === c.stage && dragging && orders.find((w) => w.id === dragging)?.stage !== c.stage);
@@ -66,19 +68,19 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
                 <span className={cn("size-2.5 rounded-full", c.dot)} />
                 <span className="text-[15px] font-medium">{c.title}</span>
                 <motion.span key={list.length} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={T.spring} className="grid place-items-center min-w-[30px] h-6 rounded-full bg-white text-[12px] text-ink-2 tnum">{list.length}</motion.span>
-                {c.stage !== "resolved" ? <button type="button" onClick={onNew} aria-label={`Add to ${c.title}`} className="ml-auto grid place-items-center size-7 rounded-md text-ink-2 hover:bg-white hover:text-ink cursor-pointer"><Plus size={16} /></button> : null}
+                {c.stage === "reported" || (c.stage !== "resolved" && !readOnly) ? <button type="button" onClick={onNew} aria-label={`Add to ${c.title}`} className="ml-auto grid place-items-center size-7 rounded-md text-ink-2 hover:bg-white hover:text-ink cursor-pointer"><Plus size={16} /></button> : null}
               </div>
               <p className="t-b3 text-ink-2 px-3 mt-1 mb-2.5">{c.sub}</p>
               <div className="flex flex-col gap-2.5 min-h-[140px]">
                 <AnimatePresence mode="popLayout" initial={false}>
                   {shown.map((w, i) => (
-                    <Card key={w.id} wo={w} i={i} dragging={dragging === w.id}
+                    <Card key={w.id} wo={w} i={i} readOnly={readOnly} dragging={dragging === w.id}
                       onDragStart={() => setDragging(w.id)}
                       onDrag={(x, y) => setOver(columnAt(x, y))}
                       onDrop={(x, y) => drop(w, columnAt(x, y))}
                       onMove={(to) => { if (to !== "resolved") setRefocus(w.id); drop(w, to); }}
                       refocus={refocus === w.id} onRefocused={() => setRefocus(null)}
-                      onOpen={() => (w.stage === "resolved" ? onOpen(w.id) : onResolve(w.id))} />
+                      onOpen={() => (w.stage === "resolved" || readOnly ? onOpen(w.id) : onResolve(w.id))} />
                   ))}
                 </AnimatePresence>
                 <AnimatePresence>{isOver ? (
@@ -101,7 +103,7 @@ export function Board({ orders, onResolve, onNew, onOpen }: { orders: WorkOrder[
   );
 }
 
-function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, refocus, onRefocused }: {
+function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, refocus, onRefocused, readOnly }: {
   wo: WorkOrder;
   i: number;
   dragging: boolean;
@@ -111,11 +113,14 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, re
   onMove: (to: WorkOrderStage) => void;
   refocus?: boolean;
   onRefocused?: () => void;
+  readOnly?: boolean;
   onOpen: () => void;
 }) {
   const L = useLookups();
   const a = L.asset.get(wo.assetId);
   const by = L.employee.get(wo.reportedBy);
+  // On touch screens cards scroll with the page; the Move button changes their stage instead of dragging.
+  const draggable = !useMedia("(pointer: coarse)") && !readOnly;
   const moved = useRef(false);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -129,7 +134,7 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, re
   if (!a) return null;
   const d = deadline(wo.promisedOn);
   const tech = wo.technician;
-  const moves = movesFor(wo.stage);
+  const moves = readOnly ? [] : movesFor(wo.stage);
 
   const onMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!menuOpen || !menuWrapRef.current) return;
@@ -148,14 +153,15 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, re
   return (
     <motion.div layout layoutId={`wo-${wo.id}`}
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...T.state, delay: i * 0.03 } }} exit={{ opacity: 0, scale: 0.95 }}
-      drag dragSnapToOrigin dragElastic={0.9} dragMomentum={false}
+      drag={draggable} dragSnapToOrigin dragElastic={0.9} dragMomentum={false}
       whileDrag={{ scale: 1.02, zIndex: 40, cursor: "grabbing" }}
       onDragStart={() => { moved.current = true; onDragStart(); }}
       onDrag={(_, info) => onDrag(info.point.x, info.point.y)}
       onDragEnd={(_, info) => { onDrop(info.point.x, info.point.y); setTimeout(() => { moved.current = false; }, 0); }}
       onClick={() => { if (!moved.current) onOpen(); }}
       className={cn(
-        "group relative card-raised px-3 pt-3 pb-2.5 cursor-grab select-none touch-none",
+        "group relative card-raised px-3 pt-3 pb-2.5 select-none",
+        draggable ? "cursor-grab touch-none" : "cursor-pointer",
         menuOpen && "z-30",
         dragging && "z-40 shadow-[0_24px_48px_-12px_rgb(5_18_18/0.28)]",
       )}>
@@ -176,7 +182,7 @@ function Card({ wo, i, dragging, onDragStart, onDrag, onDrop, onMove, onOpen, re
             ref={menuWrapRef}
             className={cn(
               "relative shrink-0 -mr-1 -mt-1 transition-opacity duration-[var(--dur-hover)] ease-ariarian",
-              menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100",
+              menuOpen ? "opacity-100" : "opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-within:opacity-100",
             )}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}

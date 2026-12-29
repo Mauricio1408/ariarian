@@ -118,7 +118,7 @@ export function AssetReadOnlyModal({ asset: a, onClose }: { asset: Asset | undef
   const c = a?.custodianId ? L.employee.get(a.custodianId) : undefined;
   const par = a ? formType(a) === "PAR" : false;
   return (
-    <Modal open={!!a} onClose={onClose} label="Asset record" className="w-[1000px] max-w-[calc(100vw-48px)] rounded-[16px] p-6">
+    <Modal open={!!a} onClose={onClose} label="Asset record" className="w-[1000px] max-w-[calc(100vw-48px)] rounded-[16px] p-4 md:p-6">
       {a && (
         <div className="flex flex-col gap-[18px]">
           <div className="flex items-center gap-4">
@@ -130,7 +130,7 @@ export function AssetReadOnlyModal({ asset: a, onClose }: { asset: Asset | undef
             <button type="button" onClick={onClose} aria-label="Close" className="grid place-items-center size-8 rounded-md text-ink-2 hover:bg-tint cursor-pointer"><X size={20} strokeWidth={2.2} /></button>
           </div>
           <RecordDivider />
-          <div className="flex gap-6 items-start">
+          <div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap gap-6 items-stretch md:items-start">
             <div className="w-[208px] shrink-0 flex flex-col gap-4">
               <Photo a={a} className="size-[208px] rounded-[12px]" />
               <p className="text-[12px] text-ink-2 leading-[1.4]">ACQUISITION COST</p>

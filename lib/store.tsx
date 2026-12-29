@@ -10,8 +10,10 @@ import { buildSeed, CUSTODIAN_ID, ME_ID } from "./seed";
 import type { AppNotification, Asset, AuditEntry, Dataset, Employee, PhysicalCondition, PropertyForm, Session, Settings, WorkOrder, WorkOrderStage } from "./types";
 import { AS_OF } from "./types";
 import { formType } from "./selectors";
+import { nextFormId, sameForm } from "./forms";
+import { allowed, type Role } from "./permissions";
 
-export type Role = "admin" | "custodian";
+export type { Role };
 
 interface State extends Dataset {
   role: Role;
@@ -69,11 +71,24 @@ function notify(s: State, n: Omit<AppNotification, "id" | "date" | "time" | "rea
   return { id: `N-L${s.seq}`, date: AS_OF, time, read: false, ...n };
 }
 
+/** Demos saved by earlier versions can hold repeated audit ids. Rename the repeats and move the counter past every used number. */
+function repairAudit(s: State): State {
+  const seen = new Set<string>();
+  const audit = s.audit.map((e, i) => {
+    const id = seen.has(e.id) ? `${e.id}-${i}` : e.id;
+    seen.add(id);
+    return id === e.id ? e : { ...e, id };
+  });
+  const top = s.audit.reduce((n, e) => Math.max(n, Number(/^AU-L(\d+)/.exec(e.id)?.[1] ?? 0)), 0);
+  return { ...s, audit, seq: Math.max(s.seq, top + 1) };
+}
+
 function reducer(s: State, a: Action): State {
+  if (!allowed(s.role, a.type)) return s;
   const seq = s.seq + 1;
   switch (a.type) {
     case "hydrate": {
-      const base = a.state ? { ...fresh(), ...a.state } : s;
+      const base = a.state ? repairAudit({ ...fresh(), ...a.state }) : s;
       return { ...base, hydrated: true };
     }
     case "reset": return { ...fresh(), session: s.session, role: s.role, hydrated: s.hydrated };
@@ -145,13 +160,15 @@ function reducer(s: State, a: Action): State {
       return { ...s, seq, assets, registryEmpty: false, audit: [audit(s, { assetId: a.asset.id, action: a.isNew ? "Registered" : "Updated" }), ...s.audit] };
     }
     case "removeAssets":
-      return { ...s, seq, assets: s.assets.filter((x) => !a.ids.includes(x.id)), audit: [...a.ids.map((id, i) => audit({ ...s, seq: seq + i }, { assetId: id, action: "Removed" })), ...s.audit] };
+      return { ...s, seq: seq + a.ids.length, assets: s.assets.filter((x) => !a.ids.includes(x.id)), audit: [...a.ids.map((id, i) => audit({ ...s, seq: seq + i }, { assetId: id, action: "Removed" })), ...s.audit] };
     case "restoreAssets": {
       const ids = new Set(a.assets.map((x) => x.id));
       return { ...s, assets: [...a.assets, ...s.assets.filter((x) => !ids.has(x.id))], audit: s.audit.filter((e) => !(e.action === "Removed" && ids.has(e.assetId) && e.fresh)) };
     }
     case "issueForm":
-      return { ...s, seq, forms: [a.form, ...s.forms.filter((f) => f.id !== a.form.id)], audit: [...a.form.assetIds.map((id, i) => audit({ ...s, seq: seq + i }, { assetId: id, action: a.form.type === "PAR" ? "Issued PAR" : "Issued ICS", note: a.form.id })), ...s.audit] };
+      // An issued form is a record: a second one with the same number is refused, never swapped in.
+      if (s.forms.some((f) => f.id === a.form.id)) return s;
+      return { ...s, seq: seq + a.form.assetIds.length, forms: [a.form, ...s.forms], audit: [...a.form.assetIds.map((id, i) => audit({ ...s, seq: seq + i }, { assetId: id, action: a.form.type === "PAR" ? "Issued PAR" : "Issued ICS", note: a.form.id })), ...s.audit] };
     case "readNotifications":
       return { ...s, notifications: s.notifications.map((n) => a.ids === "all" || a.ids.includes(n.id) ? { ...n, read: true } : n) };
     case "settings":
@@ -189,7 +206,7 @@ interface Ctx {
   toast: (t: Omit<Toast, "id">) => void;
   dismissToast: (id: number) => void;
   me: Dataset["employees"][number];
-  /** Issue (or re-issue) a PAR/ICS for an employee's assets; returns the form id. */
+  /** Issue a PAR and/or ICS for an employee's assets; returns the form ids. Unchanged assets return the form already issued. */
   issueForms: (employeeId: string, assetIds?: string[]) => string[];
 }
 
@@ -230,19 +247,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [state.employees, state.role, state.session],
   );
 
+  // Several forms can be issued before the next render, so number them against a running list.
+  const issued = useRef(state.forms);
+  useEffect(() => { issued.current = state.forms; }, [state.forms]);
+
   const issueForms = useCallback((employeeId: string, assetIds?: string[]) => {
+    if (!allowed(state.role, "issueForm")) return [];
     const held = state.assets.filter((a) => a.custodianId === employeeId && (!assetIds || assetIds.includes(a.id)));
     const ids: string[] = [];
     for (const type of ["PAR", "ICS"] as const) {
-      const items = held.filter((a) => formType(a) === type);
+      const items = held.filter((a) => formType(a) === type).map((a) => a.id);
       if (!items.length) continue;
-      const suffix = assetIds?.length === 1 ? assetIds[0].slice(-4) : employeeId.slice(-4);
-      const id = `DOST-${type}-2026-${suffix}`;
-      dispatch({ type: "issueForm", form: { id, type, employeeId, assetIds: items.map((a) => a.id), issuedOn: AS_OF, issuedBy: ME_ID } });
-      ids.push(id);
+      const existing = sameForm(issued.current, type, employeeId, items);
+      if (existing) { ids.push(existing.id); continue; }
+      const form: PropertyForm = { id: nextFormId(issued.current, type), type, employeeId, assetIds: items, issuedOn: AS_OF, issuedBy: me.id };
+      issued.current = [form, ...issued.current];
+      dispatch({ type: "issueForm", form });
+      ids.push(form.id);
     }
     return ids;
-  }, [state.assets]);
+  }, [state.assets, state.role, me.id]);
 
   const value = useMemo(() => ({ state, dispatch, hydrated, toasts, toast, dismissToast, me, issueForms }),
     [state, hydrated, toasts, toast, dismissToast, me, issueForms]);

@@ -12,6 +12,7 @@ import { OFFICES } from "@/lib/seed";
 import { daysOpen, isOverdue, openOrders } from "@/lib/selectors";
 import { deadline, DATE_TIER_CLASS, php } from "@/lib/format";
 import { useExport } from "@/lib/use-export";
+import { useCanManage } from "@/lib/permissions";
 import type { ExportFormat } from "@/lib/export";
 import { Page, PageTitle } from "@/components/shell/topbar";
 import { Button, CountUp, IconButton, Thumb } from "@/components/ui/primitives";
@@ -53,8 +54,9 @@ function Maintenance() {
   const router = useRouter();
   const path = usePathname();
   const doExport = useExport();
+  const manage = useCanManage();
   const mode = params.get("mode") === "board" ? "board" : "list";
-  const resolveId = params.get("resolve");
+  const resolveId = manage ? params.get("resolve") : null;
   const rawQueue = params.get("queue");
   const queue = rawQueue === "overdue" || rawQueue === "reported" ? rawQueue : null;
   const [q, setQ] = useState("");
@@ -88,6 +90,10 @@ function Maintenance() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.workOrders, L, q, filters, queue]);
 
+  // Custodians can't resolve work orders, so a row opens the asset's read-only record instead.
+  const viewAsset = (w: WorkOrder) => router.push(`/assets?asset=${w.assetId}`);
+  const openRow = (w: WorkOrder) => (manage ? setParam("resolve", w.id) : viewAsset(w));
+
   const queueChip = queue ? <QueueChip label={queue === "overdue" ? "Overdue" : "Awaiting triage"} onClear={() => setParam("queue", null)} /> : null;
 
   const pages = Math.max(1, Math.ceil(rows.length / PER));
@@ -109,7 +115,7 @@ function Maintenance() {
 
   // KPI strip shared by both views (Figma 4773:7115).
   const kpis = (
-    <section className="card-raised grid grid-cols-5 divide-x divide-line">
+    <section className="card-raised grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-px bg-line overflow-hidden">
       {[
         { l: "Needs Triage", v: <CountUp value={reported.length} />, s: <span className="text-bad-text">▲ {reported.filter((w) => w.reportedOn > "2026-03-07").length} this week</span> },
         { l: "In Repair", v: <CountUp value={inRepair.length} />, s: <span className="text-ink-2">avg. {avgOpen.toFixed(1)} days open</span> },
@@ -117,7 +123,7 @@ function Maintenance() {
         { l: "Repair Spend YTD", v: <CountUp value={ytd} format={php} />, s: <span className="text-ink-2">of ₱1.2M budget • {Math.round((ytd / 1_200_000) * 100)}%</span> },
         { l: "Overdue", v: <CountUp value={open.filter(isOverdue).length} />, s: <span className="text-bad-text">past promised date</span> },
       ].map((k, i) => (
-        <motion.div key={k.l} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...T.page, delay: 0.05 + i * 0.04 }} className="px-4 py-6">
+        <motion.div key={k.l} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...T.page, delay: 0.05 + i * 0.04 }} className="bg-white px-4 py-4 lg:py-6 last:col-span-2 lg:last:col-span-1">
           <p className="t-b3 text-ink-2">{k.l}</p><p className="text-[28px] font-semibold tracking-[-0.01em] leading-tight mt-1">{k.v}</p><p className="t-b3 mt-0.5">{k.s}</p>
         </motion.div>
       ))}
@@ -131,16 +137,18 @@ function Maintenance() {
         {mode === "list" ? (
           <motion.div key="list" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={T.page}>
             <PageTitle title="Maintenance Queue" sub="March 14, 2026 · Review issues and monitor ongoing work"
-              right={<div className="flex items-center gap-2"><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setWoModal({ editing: null })}>New work order</Button></div>} />
+              right={<div className="flex items-center gap-2"><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setWoModal({ editing: null })}>{manage ? "New work order" : "Report issue"}</Button></div>} />
             <div>{kpis}</div>
-            <div className="flex items-center gap-2 mt-6">
-              <RecordSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset, technician, or work order" className="flex-1" />
+            <div className="flex flex-wrap items-center gap-2 mt-6">
+              <RecordSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset, technician, or work order" className="w-full md:w-auto md:flex-1" />
               <ChoiceButton label="Problem" value={(filters.problem?.[0] as ProblemType) ?? null} options={PROBLEM_TYPE} onPick={(v) => { setFilters((f) => ({ ...f, problem: v ? [v] : [] })); setPage(1); }} />
               <ChoiceButton label="Priority" value={(filters.priority?.[0] as Priority) ?? null} options={PRIORITY} onPick={(v) => { setFilters((f) => ({ ...f, priority: v ? [v] : [] })); setPage(1); }} align="right" />
               <ExportButton record onPick={exportQueue} />
             </div>
             {queueChip && <div className="flex flex-wrap items-center gap-1.5 pt-3">{queueChip}</div>}
             <RecordCard className="mt-6">
+              <div className="overflow-x-auto overflow-y-hidden scroll-slim">
+              <div className={cn(shown.length > 0 && "min-w-[910px]")}>
               <div className="flex items-center h-[42px] px-4 bg-head text-[12px] leading-[1.4] text-ink-2">
                 <span className="flex-1 min-w-0">Asset</span>
                 <span style={{ width: COLS[0] }}>Problem</span><span style={{ width: COLS[1] }}>Technician</span>
@@ -159,7 +167,7 @@ function Maintenance() {
                     if (!a) return null;
                     const d = deadline(w.promisedOn);
                     return (
-                      <motion.div key={w.id} {...rowMotion(i)} onClick={() => setParam("resolve", w.id)}
+                      <motion.div key={w.id} {...rowMotion(i)} onClick={() => openRow(w)}
                         className="group flex items-center h-[60px] px-4 border-b border-line bg-white cursor-pointer transition-colors duration-[120ms] hover:bg-tint">
                         <span className="flex-1 min-w-0 flex items-center gap-2.5 pr-3">
                           <Thumb src={a.photo} category={a.category} size={36} className="rounded-[8px]" />
@@ -173,16 +181,18 @@ function Maintenance() {
                         <span style={{ width: COLS[2] }}><StatusPill size="sm" tone={w.stage === "in_repair" ? OP_TONE.Maintenance : OP_TONE.Standby}>{w.stage === "in_repair" ? "In repair" : "Reported"}</StatusPill></span>
                         <span style={{ width: COLS[3] }} className={cn("text-[14px]", DATE_TIER_CLASS[d.tier])}>{d.label}</span>
                         <span style={{ width: COLS[4] }} className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                          <button type="button" onClick={() => setParam("resolve", w.id)} className="text-[14px] font-medium text-brand-700 hover:text-brand-800 hover:underline underline-offset-2 cursor-pointer whitespace-nowrap">Resolve →</button>
-                          <span className="ml-auto flex opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                          <button type="button" onClick={() => openRow(w)} className="text-[14px] font-medium text-brand-700 hover:text-brand-800 hover:underline underline-offset-2 cursor-pointer whitespace-nowrap">{manage ? "Resolve →" : "View asset →"}</button>
+                          {manage && <span className="ml-auto flex opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                             <IconButton icon={Pencil} label="Edit work order" onClick={() => setWoModal({ editing: w })} className="size-7 text-good-text hover:bg-good-soft/40" />
                             <IconButton icon={Trash2} label="Cancel work order" onClick={() => cancel(w)} className="size-7 text-bad-text hover:bg-bad-soft/40" />
-                          </span>
+                          </span>}
                         </span>
                       </motion.div>
                     );
                   })}
                 </AnimatePresence>
+              </div>
+              </div>
               </div>
               <RecordPagination page={p} pages={pages} from={(p - 1) * PER + 1} to={(p - 1) * PER + shown.length} total={rows.length} noun="open work orders" per={PER} onPage={setPage} />
             </RecordCard>
@@ -193,12 +203,12 @@ function Maintenance() {
           </motion.div>
         ) : (
           <motion.div key="board" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={T.page}>
-            <PageTitle title="Maintenance" sub={<>Work orders across {state.assets.length} assets. Drag a card to change its stage.</>}
-              right={<div className="flex items-center gap-2"><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" iconRight={Plus} className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setWoModal({ editing: null })}>New Work Order</Button></div>} />
+            <PageTitle title="Maintenance" sub={<>Work orders across {state.assets.length} assets.{manage && " Drag a card to change its stage."}</>}
+              right={<div className="flex items-center gap-2"><Toggle mode={mode} onChange={(m) => setParam("mode", m === "board" ? "board" : null)} /><Button variant="primary" size="rec" iconRight={Plus} className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setWoModal({ editing: null })}>{manage ? "New Work Order" : "Report issue"}</Button></div>} />
             {kpis}
-            <div className="flex items-center gap-2 mt-5">
-              <SearchBox value={q} onChange={setQ} placeholder="Search work orders, assets, or technicians" className="w-[440px]" />
-              <div className="ml-auto flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 mt-5">
+              <SearchBox value={q} onChange={setQ} placeholder="Search work orders, assets, or technicians" className="w-full md:w-auto md:flex-1 xl:flex-none xl:w-[440px]" />
+              <div className="flex flex-wrap items-center gap-2 md:ml-auto">
                 {([["office", "Office", [...OFFICES]], ["priority", "Priority", [...PRIORITY]], ["technician", "Technician", technicians]] as [string, string, string[]][]).map(([k, l, opts]) => (
                   <div key={k} className="relative">
                     <Button className={cn("h-9 rounded-lg text-[13px]", (filters[k]?.length ?? 0) > 0 && "border-brand-300 bg-brand-50")} onClick={() => setMenu(menu === k ? null : k)}>{l}{(filters[k]?.length ?? 0) > 0 && <span className="text-brand-600 tnum">· {filters[k].length}</span>}<ChevronsUpDown size={14} /></Button>
@@ -210,8 +220,8 @@ function Maintenance() {
               </div>
             </div>
             <FilterChips value={filters} onChange={setFilters} extra={queueChip} />
-            <Board orders={state.workOrders.filter(match)} onResolve={(id) => setParam("resolve", id)} onNew={() => setWoModal({ editing: null })}
-              onOpen={(id) => { const w = state.workOrders.find((x) => x.id === id); if (w) router.push(`/assets?asset=${w.assetId}`); }} />
+            <Board orders={state.workOrders.filter(match)} readOnly={!manage} onResolve={(id) => setParam("resolve", id)} onNew={() => setWoModal({ editing: null })}
+              onOpen={(id) => { const w = state.workOrders.find((x) => x.id === id); if (w) viewAsset(w); }} />
           </motion.div>
         )}
       </AnimatePresence>

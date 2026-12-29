@@ -10,6 +10,7 @@ import { CAPITALISATION_THRESHOLD } from "@/lib/types";
 import type { Employee, EmployeeStatus } from "@/lib/types";
 import { OFFICES } from "@/lib/seed";
 import { php } from "@/lib/format";
+import { useCanManage } from "@/lib/permissions";
 import { useExport } from "@/lib/use-export";
 import { Page, PageTitle } from "@/components/shell/topbar";
 import { Avatar, Button, Checkbox, CountUp, Pill } from "@/components/ui/primitives";
@@ -36,6 +37,7 @@ function Employees() {
   const router = useRouter();
   const path = usePathname();
   const doExport = useExport();
+  const manage = useCanManage();
   const tab = (params.get("tab") as TabKey) ?? "Active";
   const openId = params.get("employee");
 
@@ -43,7 +45,7 @@ function Employees() {
   const [filters, setFilters] = useState<FilterValue>({});
   const [sort, setSort] = useState<{ key: "name" | "assets" | "value" | "office"; dir: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
-  const cols = useColumns("employees", [{ w: 32, fixed: true }, { w: 200, min: 160 }, { w: 120 }, { w: 150 }, { w: "fr" }, { w: 72 }, { w: 112 }, { w: 104, min: 96 }]);
+  const cols = useColumns(manage ? "employees" : "employees-view", [...(manage ? [{ w: 32, fixed: true }] : []), { w: 200, min: 160 }, { w: 120 }, { w: 150 }, { w: "fr" }, { w: 72 }, { w: 112 }, { w: 104, min: 96 }]);
   const [per, setPer] = useState(10);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [transfer, setTransfer] = useState<string[] | null>(null);
@@ -110,7 +112,7 @@ function Employees() {
   return (
     <>
       <PageTitle title="Employees" sub="Property custodians and asset accountability across DOST." />
-      <div className="grid grid-cols-4 gap-5 -mt-1">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5 -mt-1">
         <KpiCard i={0} label="Total Employees" tone="good" value={<CountUp value={state.employees.length} />} delta={<>▲ {Math.max(2, state.employees.length - 46)} this quarter</>} onClick={() => setParam("tab", "All")} />
         <KpiCard i={1} label="With Assets Assigned" tone="brand" value={<CountUp value={holders} />} delta={`${Math.round((holders / state.employees.length) * 100)}% of staff`} />
         <KpiCard i={2} label="Assets Unassigned" tone="warn" value={<CountUp value={unassigned} />} delta={`of ${state.assets.length} assets • ${Math.round((unassigned / state.assets.length) * 100)}%`} onClick={() => router.push("/assets")} />
@@ -139,13 +141,13 @@ function Employees() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 mt-5">
-        <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by name, employee ID, or office" className="w-[440px]" />
-        <div className="ml-2"><Pager page={p} pages={pages} onPage={setPage} /></div>
-        <div className="ml-auto flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 mt-5">
+        <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by name, employee ID, or office" className="w-full md:w-auto md:flex-1 md:min-w-[260px] xl:flex-none xl:w-[440px]" />
+        <div className="ml-2 hidden md:block"><Pager page={p} pages={pages} onPage={setPage} /></div>
+        <div className="flex flex-wrap items-center gap-2 md:ml-auto">
           <SortMenu value={sort} onChange={setSort} options={[{ key: "name", label: "Name", icon: User }, { key: "office", label: "Office", icon: Folder }, { key: "assets", label: "Assets held", icon: Box }, { key: "value", label: "Accountable", icon: PhilippinePeso }]} />
           <FilterMenu value={filters} onChange={(v) => { setFilters(v); setPage(1); }} groups={[{ key: "office", label: "Office", options: [...OFFICES] }, { key: "holding", label: "Custody", options: ["Holds assets", "No assets"] }]} />
-          <Button variant="primary" iconRight={Plus} className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setForm({ e: null })}>Add Employee</Button>
+          {manage && <Button variant="primary" iconRight={Plus} className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setForm({ e: null })}>Add Employee</Button>}
           <ExportButton onPick={(fmt) => doExport("employees.csv", ["Employee ID", "Name", "Position", "Office", "Assets", "Accountable", "Status"], rows.map((e) => [e.id, e.name, e.position, e.office, stats.get(e.id)?.n ?? 0, stats.get(e.id)?.v ?? 0, e.status]), fmt)} />
         </div>
       </div>
@@ -164,8 +166,8 @@ function Employees() {
       <section className="bg-white border border-line rounded-xl overflow-hidden mt-5">
         <TableScroll>
         <ResizableHeader cols={cols} className="h-[60px] px-5 border-b border-line">
-          <Checkbox checked={allOnPage} indeterminate={!allOnPage && shown.some((e) => selected.has(e.id))} label="Select page"
-            onChange={() => setSelected((s) => { const n = new Set(s); shown.forEach((e) => (allOnPage ? n.delete(e.id) : n.add(e.id))); return n; })} />
+          {manage && <Checkbox checked={allOnPage} indeterminate={!allOnPage && shown.some((e) => selected.has(e.id))} label="Select page"
+            onChange={() => setSelected((s) => { const n = new Set(s); shown.forEach((e) => (allOnPage ? n.delete(e.id) : n.add(e.id))); return n; })} />}
           <Th icon={F.person}>Employee</Th><Th icon={F.employeeId}>Employee ID</Th><Th icon={F.position}>Position</Th><Th icon={F.office}>Office</Th>
           <Th icon={F.assets} className="justify-end">Assets</Th><Th icon={F.value} className="justify-end">Accountable</Th><Th icon={F.status} className="justify-end">Status</Th>
         </ResizableHeader>
@@ -179,7 +181,7 @@ function Employees() {
               return (
                 <motion.div key={`${tab}-${e.id}`} {...rowMotion(i)} onClick={() => setParam("employee", e.id)} style={cols.style}
                   className={cn("group grid items-center h-[73px] px-5 border-b border-line cursor-pointer transition-colors duration-[120ms]", sel ? "bg-brand-50" : "hover:bg-tint")}>
-                  <Checkbox checked={sel} label={`Select ${e.name}`} onChange={() => setSelected((x) => { const n = new Set(x); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n; })} />
+                  {manage && <Checkbox checked={sel} label={`Select ${e.name}`} onChange={() => setSelected((x) => { const n = new Set(x); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n; })} />}
                   <span className="flex items-center gap-3 min-w-0"><Avatar src={e.avatar} name={e.name} size={32} />
                     <span className="min-w-0"><span className="block text-[14px] truncate">{e.name}</span><span className="block t-b3 text-ink-2 truncate">{e.email}</span></span></span>
                   <span className="text-[14px] tnum">{e.id}</span>
@@ -197,7 +199,7 @@ function Employees() {
           </AnimatePresence>
         </div>
         </TableScroll>
-        <div className="flex items-center h-[50px] px-5 t-b2 text-ink-2">
+        <div className="flex flex-wrap items-center min-h-[50px] px-4 sm:px-5 py-2 t-b2 text-ink-2">
           <div className="relative">
             <button onClick={() => setPerOpen((o) => !o)} className="flex items-center gap-1 cursor-pointer hover:text-ink">Rows per page <span className="text-ink ml-1.5">{per}</span><ChevronsUpDown size={13} /></button>
             <Popover open={perOpen} onClose={() => setPerOpen(false)} className="min-w-0 p-1 rounded-lg">
@@ -206,18 +208,18 @@ function Employees() {
           </div>
           <span className="ml-auto tnum">{rows.length ? (p - 1) * per + 1 : 0}–{(p - 1) * per + shown.length} of {rows.length}</span>
           <div className="flex items-center gap-1 ml-4">
-            <button disabled={p <= 1} onClick={() => setPage(p - 1)} className="size-7 grid place-items-center rounded hover:bg-tint disabled:opacity-30 cursor-pointer"><ChevronLeft size={14} /></button>
+            <button disabled={p <= 1} onClick={() => setPage(p - 1)} aria-label="Previous page" className="size-7 grid place-items-center rounded hover:bg-tint disabled:opacity-30 cursor-pointer"><ChevronLeft size={14} /></button>
             {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map((n) => (
-              <button key={n} onClick={() => setPage(n)} className={cn("relative size-7 grid place-items-center rounded cursor-pointer tnum", n === p ? "text-ink font-semibold" : "hover:bg-tint")}>
+              <button key={n} onClick={() => setPage(n)} aria-label={`Page ${n}`} aria-current={n === p ? "page" : undefined} className={cn("relative size-7 hidden sm:grid place-items-center rounded cursor-pointer tnum", n === p ? "text-ink font-semibold" : "hover:bg-tint")}>
                 {n === p && <motion.span layoutId="emp-page" transition={T.spring} className="absolute inset-0 rounded bg-tint" />}<span className="relative">{n}</span>
               </button>
             ))}
-            <button disabled={p >= pages} onClick={() => setPage(p + 1)} className="size-7 grid place-items-center rounded hover:bg-tint disabled:opacity-30 cursor-pointer"><ChevronRight size={14} /></button>
+            <button disabled={p >= pages} onClick={() => setPage(p + 1)} aria-label="Next page" className="size-7 grid place-items-center rounded hover:bg-tint disabled:opacity-30 cursor-pointer"><ChevronRight size={14} /></button>
           </div>
         </div>
       </section>
 
-      <BulkBar count={selected.size} onClear={() => setSelected(new Set())} actions={[
+      <BulkBar count={manage ? selected.size : 0} onClear={() => setSelected(new Set())} actions={[
         { label: "Transfer assets", run: () => { const ids = selectedAssets(); if (!ids.length) { toast({ title: "Selected staff hold no assets", tone: "bad" }); return; } setTransfer(ids); } },
         { label: "Generate PAR/ICS", run: () => {
           const ids = [...selected].filter((id) => (stats.get(id)?.n ?? 0) > 0).flatMap((id) => issueForms(id));

@@ -95,9 +95,10 @@ export function Modal({ open, onClose, children, className, label, shake }: {
   );
 }
 
-export function Drawer({ open, onClose, children, width = 480, label, className }: {
-  open: boolean; onClose: () => void; children: React.ReactNode; width?: number; label: string; className?: string;
+export function Drawer({ open, onClose, children, width = 480, label, className, side = "right" }: {
+  open: boolean; onClose: () => void; children: React.ReactNode; width?: number; label: string; className?: string; side?: "left" | "right";
 }) {
+  const off = side === "left" ? -(width + 40) : width + 40;
   useEscape(open, onClose);
   const dialogRef = useRef<HTMLElement>(null);
   useFocusTrap(open, dialogRef);
@@ -108,9 +109,9 @@ export function Drawer({ open, onClose, children, width = 480, label, className 
           <Fragment key="drawer">
             <Scrim onClick={onClose} />
             <motion.aside ref={dialogRef} role="dialog" aria-modal aria-label={label}
-              className={cn("outline-none fixed top-2 right-2 bottom-2 z-50 max-w-[calc(100vw-16px)] bg-white rounded-2xl border border-line shadow-overlay overflow-hidden flex flex-col", className)}
+              className={cn("outline-none fixed top-2 bottom-2 z-50 max-w-[calc(100vw-16px)] bg-white rounded-2xl border border-line shadow-overlay overflow-hidden flex flex-col", side === "left" ? "left-2" : "right-2", className)}
               style={{ width }}
-              initial={{ x: width + 40 }} animate={{ x: 0 }} exit={{ x: width + 40, transition: T.drawerOut }}
+              initial={{ x: off }} animate={{ x: 0 }} exit={{ x: off, transition: T.drawerOut }}
               transition={T.drawerIn}>
               {children}
             </motion.aside>
@@ -199,7 +200,7 @@ export function Toaster() {
             <motion.div key={t.id} layout
               initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97, transition: { duration: 0.18 } }}
               transition={T.spring}
-              className="pointer-events-auto flex items-center gap-3 min-w-[340px] max-w-[520px] rounded-xl bg-ink text-white pl-4 pr-2 py-2.5 shadow-overlay">
+              className="pointer-events-auto flex items-center gap-3 min-w-[min(340px,calc(100vw-24px))] max-w-[min(520px,calc(100vw-24px))] rounded-xl bg-ink text-white pl-4 pr-2 py-2.5 shadow-overlay">
               <I size={18} className={t.tone === "bad" ? "text-bad-solid" : t.tone === "good" ? "text-good-solid" : "text-brand-300"} />
               <div className="flex-1 min-w-0">
                 <p className="text-[14px] font-medium">{t.title}</p>

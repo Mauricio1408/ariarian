@@ -36,7 +36,7 @@
   /* Working neutrals (v2 composition) */
   --color-ink: #061111;
   --color-ink-2: #5a6a75;
-  --color-ink-3: #8c98a2;
+  --color-ink-3: #637079;     /* 4.5:1 or better on white, canvas and tint */
   --color-line: #e6e8eb;
   --color-tint: #f7f8f9;
   --color-muted: #edf1f4;
@@ -160,8 +160,9 @@
 }
 
 html { scrollbar-gutter: stable; }
-/* The scrollbar gutter shows the body color, so it matches the white app pages. Sign-in keeps the gray. */
-body:has([data-app-shell]) { background: var(--color-panel); }
+/* The scrollbar gutter shows the body color, so it matches the white app pages. */
+body:has([data-app-shell]), body:has(.auth-panel) { background: var(--color-panel); }
+html:has(.auth-panel) { scrollbar-gutter: auto; }
 body {
   background: var(--color-page);
   color: var(--color-ink);
@@ -186,6 +187,8 @@ body {
 
   .card-raised { background: #fff; border-radius: var(--radius-raised); border: 1px solid var(--color-line); box-shadow: var(--shadow-raised); }
   .card-flat   { background: #fff; border-radius: var(--radius-flat); border: 1px solid var(--color-line); }
+  /* Pale brand blue behind the sign-in illustration, so the black, white and blue figure leads. */
+  .auth-panel { background: #eef9ff; }
   .card-tinted { background: var(--color-tint); border-radius: var(--radius-tinted); }
 
   .dash-b { background-image: linear-gradient(to right, var(--color-dash) 50%, transparent 0); background-size: 22px 1px; background-repeat: repeat-x; background-position: bottom; }
@@ -202,6 +205,11 @@ body {
   .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-muted); }
   .seg-item { height: 30px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--color-ink-2); }
   .seg-item[aria-selected="true"], .seg-item[data-on="true"] { background: #fff; color: var(--color-ink); box-shadow: var(--shadow-raised); }
+
+  @media (max-width: 639px) {
+    .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .seg-item { flex-shrink: 0; padding: 0 9px; }
+  }
 
   .tnum { font-variant-numeric: tabular-nums; }
 

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Box, Plus, Search, Upload } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { useMedia } from "@/lib/use-media";
 import { ASSET_CATEGORY, OPERATIONAL_STATUS } from "@/lib/types";
 import type { Asset, AssetCategory, OperationalStatus } from "@/lib/types";
 import { CATEGORY_ICON, CATEGORY_TONE } from "@/components/ui/primitives";
@@ -58,6 +59,7 @@ function Registry() {
   const [form, setForm] = useState<{ asset: Asset | null } | null>(() => (params.get("new") === "1" ? { asset: null } : null));
   const [deleting, setDeleting] = useState<string[] | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const custodian = state.role === "custodian";
   const openId = params.get("asset");
   const selectedId = params.get("selected");
   const undecided = params.get("queue") === "undecided";
@@ -91,8 +93,9 @@ function Registry() {
   const shown = rows.slice((p - 1) * PER, p * PER);
   const pageTotal = shown.reduce((s, a) => s + a.cost, 0);
   const selected = selectedId ? assets.find((a) => a.id === selectedId) : undefined;
-  const split = !!selected;
-  const custodian = state.role === "custodian";
+  // The side panel needs room; on smaller screens a row opens the full record straight away.
+  const compact = useMedia("(max-width: 1023px)");
+  const split = !!selected && !compact;
 
   const clearAll = () => { setQ(""); setCategory(null); setStatus(null); setExtra({}); setPage(1); if (undecided) setParam("queue", null); };
   const exportRows = (list: Asset[], fmt: ExportFormat = "csv") => doExport("asset-registry", ["Property No.", "Name", "Category", "Serial", "Operational", "Physical", "Agency", "Office", "Cost"],
@@ -102,11 +105,11 @@ function Registry() {
     <>
       <PageTitle title="Global Asset Registry"
         sub={`${assets.length} total assets · Last updated March 14, 2026`}
-        right={<Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setForm({ asset: null })}>Add asset</Button>} />
+        right={!custodian && <Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={() => setForm({ asset: null })}>Add asset</Button>} />
 
       {/* Search and filters */}
-      <div className="flex items-center gap-2">
-        <RecordSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset name, serial, or tag" className="flex-1" />
+      <div className="flex flex-wrap items-center gap-2">
+        <RecordSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset name, serial, or tag" className="w-full md:w-auto md:flex-1" />
         <ChoiceButton label="Category" value={category} options={ASSET_CATEGORY} icons={CATEGORY_ICON} tones={CATEGORY_TONE} onPick={(v) => { setCategory(v); setPage(1); }} />
         <ChoiceButton label="Status" value={status} options={OPERATIONAL_STATUS} onPick={(v) => { setStatus(v); setPage(1); }} align="right" />
         <ExportButton record onPick={(f) => exportRows(rows, f)} />
@@ -117,6 +120,8 @@ function Registry() {
       <div className="flex gap-3 items-start mt-6">
         <div className="flex-1 min-w-0 flex flex-col gap-3">
           <RecordCard>
+            <div className="overflow-x-auto overflow-y-hidden scroll-slim">
+            <div className={cn(shown.length > 0 && !split && "min-w-[860px]")}>
             <RegistryHeader split={split} />
             <div className="relative min-h-[240px]">
               <AnimatePresence mode="wait" initial={false}>
@@ -141,13 +146,15 @@ function Registry() {
                       assets={shown}
                       split={split}
                       selectedId={selectedId}
-                      onSelect={(id) => setParam("selected", selectedId === id ? null : id)}
+                      onSelect={(id) => (compact ? setParam("asset", id) : setParam("selected", selectedId === id ? null : id))}
                       onView={(id) => setParam("asset", id)}
                       flash={flash}
                     />
                   </motion.div>
                 )}
               </AnimatePresence>
+            </div>
+            </div>
             </div>
 
             {assets.length > 0 && (
@@ -164,7 +171,7 @@ function Registry() {
           )}
         </div>
 
-        <AssetSplitPanel asset={selected} onClose={() => setParam("selected", null)} onOpen={(id) => setParam("asset", id)} />
+        <AssetSplitPanel asset={split ? selected : undefined} onClose={() => setParam("selected", null)} onOpen={(id) => setParam("asset", id)} />
       </div>
 
       {custodian ? (
@@ -174,7 +181,7 @@ function Registry() {
       )}
       <TransferModal open={!!transfer} assetIds={transfer ?? []} onClose={() => setTransfer(null)} />
       <DeleteAssetFlow assetIds={deleting} onClose={() => setDeleting(null)} onDeleted={() => { setParam("asset", null); }} />
-      <AssetFormModal open={!!form} asset={form?.asset ?? null} onClose={() => { setForm(null); if (params.get("new")) setParam("new", null); }}
+      <AssetFormModal open={!!form && !custodian} asset={form?.asset ?? null} onClose={() => { setForm(null); if (params.get("new")) setParam("new", null); }}
         onSaved={(a, isNew) => {
           if (isNew) { clearAll(); }
           setFlash(a.id); setTimeout(() => setFlash(null), 1600);
@@ -189,6 +196,7 @@ function EmptyState({ q, filtered, total, onClear, onSearchAll, onAdd, onImport 
   q: string; filtered: boolean; total: number; onClear: () => void; onSearchAll: () => void; onAdd: () => void; onImport: () => void;
 }) {
   const { state } = useStore();
+  const manage = state.role === "admin";
   const qMatches = q ? state.assets.filter((a) => `${a.name} ${a.serial} ${a.tag}`.toLowerCase().includes(q.toLowerCase())) : [];
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.page} className="py-16 px-6 text-center">
@@ -200,7 +208,7 @@ function EmptyState({ q, filtered, total, onClear, onSearchAll, onAdd, onImport 
         <>
           <h3 className="text-[20px] font-semibold text-deep mt-3">No assets registered yet</h3>
           <p className="t-b2 text-ink-2 max-w-[420px] mx-auto mt-1">Register your first asset, or import the procurement CSV to bring an existing inventory in. Every asset needs a custodian before it can be issued a PAR or ICS.</p>
-          <div className="flex justify-center gap-2 mt-5"><Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={onAdd}>Add asset</Button><Button variant="record" size="rec" className="bg-white border border-line h-9 px-3.5 rounded-lg text-[13px]" icon={Upload} onClick={onImport}>Import CSV</Button></div>
+          {manage && <div className="flex justify-center gap-2 mt-5"><Button variant="primary" size="rec" className="h-9 px-3.5 rounded-lg text-[13px]" onClick={onAdd}>Add asset</Button><Button variant="record" size="rec" className="bg-white border border-line h-9 px-3.5 rounded-lg text-[13px]" icon={Upload} onClick={onImport}>Import CSV</Button></div>}
         </>
       ) : (
         <>
