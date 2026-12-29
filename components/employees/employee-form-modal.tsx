@@ -65,11 +65,11 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
 
   return (
     <Modal open={open} onClose={onClose} label={employee ? "Edit employee" : "Employee registration"} shake={shake} className="w-[659px] max-w-[calc(100vw-48px)] rounded-[20px] overflow-visible">
-      <div className="px-[43px] pt-9 pb-6">
+      <div className="px-[43px] max-sm:px-5 pt-9 pb-6">
         <h2 className="text-[20px] font-semibold">{employee ? "Edit Employee" : "Employee Registration"}</h2>
 
         <p className="text-[16px] text-ink-2 mt-4 mb-2">Personal Information</p>
-        <div className="grid grid-cols-2 gap-x-10 gap-y-3">
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-x-10 gap-y-3">
           <Cell icon={F.person} value={d.name} onChange={(v) => set("name", v)} placeholder="Enter full name" error={err.name} />
           <Cell icon={F.email} type="email" value={d.email} onChange={(v) => set("email", v)} placeholder="Enter email address" error={err.email} />
           <Cell icon={F.phone} value={d.contact ?? ""} onChange={(v) => set("contact", v)} placeholder="Enter contact number" />
@@ -77,7 +77,7 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
         </div>
 
         <p className="text-[16px] text-ink-2 mt-5 mb-2">Organizational Information</p>
-        <div className="grid grid-cols-2 gap-x-10 gap-y-3">
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-x-10 gap-y-3">
           <div className={cn("relative", err.department && "[&>button]:border-bad-text")}>
             <SelectCell icon={F.department} label={d.department} placeholder="Select department" onClick={() => setMenu(menu === "dept" ? null : "dept")} />
             <DepartmentPopup open={menu === "dept"} onClose={() => setMenu(null)} value={d.department} onPick={(v) => set("department", v)} />

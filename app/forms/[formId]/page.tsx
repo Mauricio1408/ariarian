@@ -47,15 +47,17 @@ export default function FormPage() {
 
   return (
     <div className="min-h-screen bg-[#e9edf0] py-8">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={T.page} className="no-print w-[794px] mx-auto flex items-center gap-3 mb-5">
+      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={T.page} className="no-print w-full max-w-[794px] max-[850px]:px-4 mx-auto flex items-center gap-3 max-sm:flex-wrap mb-5">
         <Button icon={ArrowLeft} onClick={() => router.back()}>Back</Button>
-        <div className="ml-2"><p className="t-b2s">{par ? "Property Acknowledgement Receipt" : "Inventory Custodian Slip"}</p><p className="t-b3 text-ink-2">{form.id} • {items.length} item{items.length > 1 ? "s" : ""} • {emp.name}</p></div>
+        <div className="ml-2 max-sm:ml-0 max-sm:order-last max-sm:basis-full"><p className="t-b2s">{par ? "Property Acknowledgement Receipt" : "Inventory Custodian Slip"}</p><p className="t-b3 text-ink-2">{form.id} • {items.length} item{items.length > 1 ? "s" : ""} • {emp.name}</p></div>
         <div className="ml-auto flex gap-2">
           {sibling && <Button onClick={() => router.replace(`/forms/${sibling.id}`)}>View {sibling.type}</Button>}
           <Button variant="primary" icon={Printer} onClick={() => window.print()}>Print</Button>
         </div>
       </motion.div>
 
+      {/* The sheet keeps its A4 size. On small screens it scrolls sideways in here, never the page. */}
+      <div className="max-[850px]:overflow-x-auto max-[850px]:px-4 print:overflow-visible! print:px-0!">
       <motion.article key={form.id} initial={{ opacity: 0, y: 40, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.6, ease: EASE }}
         style={{ transformPerspective: 1600 }}
         className="w-[794px] min-h-[1123px] mx-auto bg-white shadow-overlay px-14 pt-14 pb-10 text-ink print:shadow-none print:w-full">
@@ -109,6 +111,7 @@ export default function FormPage() {
           Generated from AriArian on {longDate(form.issuedOn)}.
         </p>
       </motion.article>
+      </div>
     </div>
   );
 }

@@ -40,11 +40,11 @@ export function AssetDrawer({ assetId, onClose, onTransfer, onEdit, onDelete }: 
       {a && (
         <>
           <header className="bg-white border-b border-line shrink-0">
-            <div className="flex items-center gap-2 h-14 px-6">
+            <div className="flex items-center gap-2 h-14 px-6 max-sm:px-4">
               <p className="t-b2 text-ink-2">Asset details <span className="text-ink-3">/</span> <span className="tnum">{a.id}</span></p>
               <CloseButton onClick={onClose} className="ml-auto -mr-2" />
             </div>
-            <div className="flex gap-4 px-6 pt-1 pb-5">
+            <div className="flex gap-4 px-6 max-sm:px-4 pt-1 pb-5">
               <span className="size-[88px] shrink-0 rounded-[14px] overflow-hidden bg-tint">
                 {a.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -61,23 +61,23 @@ export function AssetDrawer({ assetId, onClose, onTransfer, onEdit, onDelete }: 
                 </div>
               </div>
             </div>
-            <div className="flex gap-2 px-6 pb-4">
+            <div className="flex gap-2 px-6 max-sm:px-4 pb-4 max-sm:flex-wrap">
               <Button size="sm" variant="primary" icon={ArrowRightLeft} onClick={() => onTransfer(a.id)} className="h-9 px-3.5">Transfer</Button>
               <Button size="sm" icon={Printer} onClick={() => window.print()} className="h-9 px-3.5">Print label</Button>
               {onEdit && <Button size="sm" icon={Pencil} onClick={() => onEdit(a)} className="h-9 px-3.5">Edit</Button>}
-              {onDelete && <Button size="sm" variant="danger-soft" icon={Trash2} onClick={() => onDelete(a)} className="h-9 px-3.5 ml-auto">Delete</Button>}
+              {onDelete && <Button size="sm" variant="danger-soft" icon={Trash2} onClick={() => onDelete(a)} className="h-9 px-3.5 ml-auto max-sm:ml-0">Delete</Button>}
             </div>
-            <div role="tablist" className="flex gap-1 px-4">
+            <div role="tablist" className="flex gap-1 px-4 max-sm:px-1 max-sm:overflow-x-auto">
               {TABS.map(({ key, icon: I }) => (
                 <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
                   className={cn("relative flex items-center gap-1.5 h-10 px-3 text-[14px] cursor-pointer transition-colors duration-[120ms]", tab === key ? "text-ink font-medium" : "text-ink-2 hover:text-ink")}>
-                  <I size={15} strokeWidth={1.75} />{key}
+                  <I size={15} strokeWidth={1.75} className="max-sm:hidden" />{key}
                   {tab === key && <motion.span layoutId="asset-tab" transition={T.spring} className="absolute left-2 right-2 -bottom-px h-[2px] rounded-full bg-brand-500" />}
                 </button>
               ))}
             </div>
           </header>
-          <div className="flex-1 overflow-y-auto scroll-slim px-5 pb-6">
+          <div className="flex-1 overflow-y-auto scroll-slim px-5 max-sm:px-3 pb-6">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={T.swap} className="space-y-4 pt-5">
                 {tab === "Overview" && <Overview a={a} />}
@@ -129,9 +129,9 @@ function Overview({ a }: { a: Asset }) {
 
       <section className={cn(CARD, "px-5 py-4")}>
         <header className="flex items-center"><h3 className="t-l1 text-ink-2">Property label</h3><span className="ml-auto t-b3 text-ink-3">Scan to open this record</span></header>
-        <div className="flex items-center gap-5 mt-3">
+        <div className="flex items-center gap-5 max-sm:gap-3 mt-3">
           <div className="p-1.5 rounded-lg border border-line shrink-0"><QrCode value={a.id} size={92} /></div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 [&>svg]:max-w-full">
             <Barcode value={code} width={300} height={40} />
             <p className="t-b2 tnum tracking-[0.2em] mt-1.5 truncate">{code}</p>
             <p className="t-b3 text-ink-2 tnum mt-0.5">Tag {a.tag}</p>
@@ -204,7 +204,7 @@ function Value({ a }: { a: Asset }) {
   const money = (n: number) => <span className="flex items-baseline gap-4"><span>₱</span><span className="tnum">{amount(n)}</span></span>;
   return (
     <>
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-5">
         <section className={cn(CARD, "px-6 py-5")}>
           <p className="text-[13px] tracking-[0.06em] uppercase text-ink-2">Purchase</p>
           <p className="text-[24px] font-semibold mt-2">{money(a.cost)}</p>
@@ -280,7 +280,7 @@ function Documents({ a, onTransfer }: { a: Asset; onTransfer: () => void }) {
           ))}
           {!forms.length && !(a.documents ?? []).length && <p className="t-b2 text-ink-2">No documents yet.</p>}
         </div>
-        <div className="flex gap-2 mt-4">
+        <div className="flex max-sm:flex-wrap gap-2 mt-4">
           <Button variant="primary" disabled={!a.custodianId} onClick={() => {
             const ids = issueForms(a.custodianId!, [a.id]);
             toast({ title: `${formType(a)} generated`, body: ids[0], tone: "good" });

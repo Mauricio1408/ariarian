@@ -28,15 +28,15 @@ export function KpiCards() {
   ];
 
   return (
-    <section aria-label="Key figures" className={cn("grid gap-4 mb-4", valuation ? "grid-cols-2 min-[1280px]:grid-cols-4" : "grid-cols-3")}>
+    <section aria-label="Key figures" className={cn("grid gap-4 mb-4", "max-sm:gap-3", valuation ? "grid-cols-2 min-[1280px]:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 max-sm:[&>:last-child]:col-span-2")}>
       {kpis.map(({ label, value, format, detail, icon: Icon, href }, i) => (
         <motion.div key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={stagger(i, 0, 0.04)}>
           <Link href={href} scroll={href.startsWith("/?") ? false : undefined}
-            className="group card-raised block h-full px-5 py-4 hover:bg-tint transition-colors duration-[120ms] focus-ring">
+            className="group card-raised block h-full px-5 py-4 max-sm:px-4 hover:bg-tint transition-colors duration-[120ms] focus-ring">
             <span className="flex items-center gap-2.5">
               <span className="size-8 rounded-lg grid place-items-center shrink-0 bg-brand-50 text-brand-700"><Icon size={18} strokeWidth={1.75} aria-hidden /></span>
-              <span className="text-[13px] text-ink-2 truncate">{label}</span>
-              <span className="ml-auto size-7 rounded-full grid place-items-center shrink-0 border border-line bg-white text-brand-700 transition-colors duration-[120ms] group-hover:bg-brand-action group-hover:border-brand-action group-hover:text-white">
+              <span className="text-[13px] text-ink-2 max-sm:leading-tight sm:truncate">{label}</span>
+              <span className="ml-auto size-7 rounded-full grid max-sm:hidden place-items-center shrink-0 border border-line bg-white text-brand-700 transition-colors duration-[120ms] group-hover:bg-brand-action group-hover:border-brand-action group-hover:text-white">
                 <ArrowRight size={14} aria-hidden />
               </span>
             </span>

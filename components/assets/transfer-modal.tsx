@@ -74,7 +74,7 @@ export function TransferModal({ open, assetIds, onClose, onDone }: { open: boole
   return (
     <Modal open={open} onClose={phase === "saving" ? () => {} : onClose} label="Transfer asset" className="w-[780px] max-w-[calc(100vw-48px)] rounded-[24px] bg-[#f4f4f4] overflow-hidden flex flex-col">
       {/* Header */}
-      <header className="flex items-center gap-4 px-7 py-5 bg-white border-b border-line shrink-0">
+      <header className="flex items-center gap-4 max-sm:gap-3 px-7 max-sm:px-5 py-5 bg-white border-b border-line shrink-0">
         <span className="grid place-items-center size-11 rounded-xl bg-brand-50 text-brand-600"><ArrowRightLeft size={20} strokeWidth={1.9} /></span>
         <div className="min-w-0">
           <h2 className="t-h5">Transfer asset{assets.length > 1 ? "s" : ""}</h2>
@@ -83,9 +83,9 @@ export function TransferModal({ open, assetIds, onClose, onDone }: { open: boole
         <CloseButton onClick={onClose} className="ml-auto -mr-2" />
       </header>
 
-      <div className="flex-1 overflow-y-auto scroll-slim px-7 py-6 space-y-4">
+      <div className="flex-1 overflow-y-auto scroll-slim px-7 max-sm:px-4 py-6 max-sm:py-4 space-y-4">
         {/* What is moving */}
-        <section className="flex items-center gap-4 rounded-[14px] bg-white border border-line/80 p-3 pr-5">
+        <section className="flex items-center gap-4 max-sm:gap-3 rounded-[14px] bg-white border border-line/80 p-3 pr-5">
           <span className="relative shrink-0" style={{ width: 64 + Math.min(assets.length - 1, 2) * 14, height: 64 }}>
             {assets.slice(0, 3).reverse().map((a, i, arr) => (
               <span key={a.id} className="absolute top-0 rounded-[10px] ring-2 ring-white overflow-hidden" style={{ left: (arr.length - 1 - i) * 14 }}>
@@ -97,15 +97,15 @@ export function TransferModal({ open, assetIds, onClose, onDone }: { open: boole
             <p className="text-[17px] font-semibold truncate">{lead.name}{assets.length > 1 && <span className="text-ink-2 font-medium"> +{assets.length - 1} more</span>}</p>
             <p className="t-b2 text-ink-2 tnum truncate mt-0.5">{assets.length > 1 ? `${assets.length} assets` : `${lead.serial} · ${lead.tag}`}</p>
           </div>
-          {assets.length === 1 && <CategoryChip category={lead.category} size="sm" />}
-          <div className="text-right shrink-0">
+          {assets.length === 1 && <span className="contents max-sm:hidden"><CategoryChip category={lead.category} size="sm" /></span>}
+          <div className="text-right shrink-0 max-sm:ml-auto">
             <p className="t-l1 text-ink-2">Value</p>
             <p className="text-[17px] font-semibold tnum">{php(moving)}</p>
           </div>
         </section>
 
         {/* From → To */}
-        <section className="grid grid-cols-[1fr_40px_1fr] items-stretch gap-2">
+        <section className="grid grid-cols-[1fr_40px_1fr] max-lg:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] max-md:grid-cols-1 items-stretch gap-2">
           <div className="rounded-[14px] bg-white border border-line/80 p-4">
             <p className="t-l1 text-ink-2">From</p>
             <div className={cn("flex items-center gap-3 mt-3 transition-opacity duration-200", done && "opacity-50")}>
@@ -118,7 +118,7 @@ export function TransferModal({ open, assetIds, onClose, onDone }: { open: boole
             {from && <Accountable before={fromNow} after={fromNow - moving} />}
           </div>
 
-          <div className="grid place-items-center">
+          <div className="grid place-items-center max-md:rotate-90">
             <motion.span animate={phase === "saving" ? { x: [0, 5, 0] } : { x: 0 }} transition={phase === "saving" ? { duration: 0.7, repeat: Infinity, ease: "easeInOut" } : T.state}
               className={cn("grid place-items-center size-9 rounded-full transition-colors duration-200", done ? "bg-good-text text-white" : "bg-brand-500 text-white")}>
               {done ? <Check size={18} strokeWidth={2.75} /> : <ArrowRight size={18} strokeWidth={2.25} />}
@@ -169,7 +169,7 @@ export function TransferModal({ open, assetIds, onClose, onDone }: { open: boole
         </AnimatePresence>
       </div>
 
-      <footer className="flex items-center gap-2.5 px-7 h-[68px] bg-white border-t border-line shrink-0">
+      <footer className="flex items-center gap-2.5 px-7 max-sm:px-4 h-[68px] bg-white border-t border-line shrink-0">
         {done ? (
           <>
             <Button variant="soft" icon={FileText} onClick={issue} className="h-10 px-4">Issue {formLabel} to {first(to)}</Button>

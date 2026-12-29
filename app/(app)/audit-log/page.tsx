@@ -62,16 +62,16 @@ export default function AuditLogPage() {
     <Page crumb="Audit Log" icon={Clock}>
       <PageTitle title="Equipment Audit Log" sub="Asset registrations, transfers and changes, with the officer who recorded each one" />
 
-      <div className="flex items-center gap-2">
-        <RecordSearch value={q} onChange={setQ} placeholder="Search assets, serial IDs, or officers" className="flex-1" />
+      <div className="flex items-center gap-2 max-md:flex-wrap">
+        <RecordSearch value={q} onChange={setQ} placeholder="Search assets, serial IDs, or officers" className="flex-1 max-md:basis-full" />
         <ChoiceButton label="Date" value={year} options={years} onPick={setYear} align="right" />
         <ExportButton record label="Export records" onPick={(fmt) => doExport("audit-log", ["Date", "Action", "Asset", "Serial", "Property No.", "Recorded by", "Position", "Office"],
           rows.map(({ e, a, by }) => [e.date, describe(e) ?? "Registered", a?.name ?? e.assetId, a?.serial ?? "", e.assetId, by?.name ?? "", by?.position ?? "", by?.office ?? ""]), fmt)} />
       </div>
 
-      <div className="flex gap-5 items-start mt-6">
+      <div className="flex gap-5 items-start mt-6 max-lg:flex-col max-lg:items-stretch">
         {/* Chronological feed */}
-        <div className="flex-[0_1_744px] min-w-0">
+        <div className="flex-[0_1_744px] max-lg:flex-none min-w-0">
           <RecordCard className="px-4">
             <AnimatePresence initial={false} mode="popLayout">
               {groups.map(([y, list]) => (
@@ -86,7 +86,7 @@ export default function AuditLogPage() {
                         <span className="text-[14px] font-medium text-deep truncate">{a ? `${a.name} · ${a.serial}` : "Removed asset"}</span>
                         <span className="text-[12px] text-ink-2 truncate">{[describe(e), by ? (e.action === "Registered" ? `${by.name} · ${by.position} · ${by.office}` : `by ${by.name}`) : "Unknown officer"].filter(Boolean).join(" · ")}</span>
                       </span>
-                      <span className={cn("relative w-[92px] shrink-0 text-right text-[12px] leading-[1.4]", e.fresh ? "text-brand-600 font-medium" : "text-ink-2")}>
+                      <span className={cn("relative sm:w-[92px] shrink-0 text-right text-[12px] leading-[1.4]", e.fresh ? "text-brand-600 font-medium" : "text-ink-2")}>
                         {e.fresh ? "Just now" : shortDate(e.date)}
                       </span>
                     </button>

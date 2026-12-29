@@ -61,10 +61,10 @@ export function NotificationsPanel() {
           <motion.div className="fixed inset-0 z-40 bg-[#3f5562]/45" onClick={close}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.overlay} />
           <motion.aside role="dialog" aria-label="Notifications"
-            className="fixed z-50 top-4 bottom-4 right-4 w-[600px] rounded-[20px] bg-white shadow-overlay flex flex-col overflow-hidden"
+            className="fixed z-50 top-4 bottom-4 right-4 max-sm:top-2 max-sm:bottom-2 max-sm:right-2 w-[600px] max-w-[calc(100vw-32px)] max-sm:max-w-[calc(100vw-16px)] rounded-[20px] bg-white shadow-overlay flex flex-col overflow-hidden"
             initial={{ x: 640, opacity: 0.6 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 640, opacity: 0.6, transition: { duration: 0.2 } }}
             transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}>
-            <div className="px-6 pt-6 pb-3">
+            <div className="px-6 max-sm:px-4 pt-6 max-sm:pt-5 pb-3">
               <div className="flex items-start">
                 <div>
                   <h2 className="text-[20px] font-semibold">Notifications</h2>
@@ -73,14 +73,14 @@ export function NotificationsPanel() {
                 <div className="ml-auto flex items-center gap-2">
                   <motion.button whileTap={{ scale: 0.96 }} disabled={!unread.length} onClick={() => dispatch({ type: "readNotifications", ids: "all" })}
                     className="flex items-center gap-2 h-8 px-3 rounded-md bg-tint text-[13px] text-ink hover:bg-line disabled:opacity-50 cursor-pointer transition-colors duration-[120ms]">
-                    <Check size={15} /> Mark all as read
+                    <Check size={15} /> <span className="max-sm:sr-only">Mark all as read</span>
                   </motion.button>
                   <button aria-label="Notification settings" className="grid place-items-center size-8 rounded-md bg-tint hover:bg-line cursor-pointer"><SlidersHorizontal size={16} /></button>
                   <CloseButton onClick={close} />
                 </div>
               </div>
-              <div className="flex items-center mt-4">
-                <Tabs id="notif" variant="pill" className="min-w-0 gap-0.5 [&>button]:px-2.5 [&>button]:shrink-0" value={filter} onChange={setFilter} tabs={[
+              <div className="flex items-center mt-4 max-sm:flex-wrap max-sm:gap-y-3">
+                <Tabs id="notif" variant="pill" className="min-w-0 max-sm:w-full max-sm:overflow-x-auto scroll-slim gap-0.5 [&>button]:px-2.5 [&>button]:shrink-0" value={filter} onChange={setFilter} tabs={[
                   { key: "all", label: "All", count: unread.length },
                   { key: "maintenance", label: "Maintenance", count: countOf("maintenance") },
                   { key: "transfer", label: "Transfers", count: countOf("transfer") },
@@ -102,13 +102,13 @@ export function NotificationsPanel() {
                 )}
                 {groups.map((g) => (
                   <motion.section key={g.label} layout transition={T.state}>
-                    <h3 className="t-l1 text-ink-2 px-6 py-3 border-t border-line">{g.label}</h3>
+                    <h3 className="t-l1 text-ink-2 px-6 max-sm:px-4 py-3 border-t border-line">{g.label}</h3>
                     {g.items.map((n) => {
                       const k = KIND[n.kind];
                       return (
                         <motion.div key={n.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                           transition={T.state} onClick={() => dispatch({ type: "readNotifications", ids: [n.id] })}
-                          className={cn("group relative flex gap-4 px-6 py-4 border-t border-line cursor-pointer transition-colors duration-200",
+                          className={cn("group relative flex gap-4 max-sm:gap-3 px-6 max-sm:px-4 py-4 border-t border-line cursor-pointer transition-colors duration-200",
                             n.read ? "bg-white hover:bg-tint" : "bg-brand-50/70 hover:bg-brand-50")}>
                           <span className={cn("grid place-items-center size-9 rounded-full shrink-0", k.tone)}><k.icon size={17} strokeWidth={1.75} /></span>
                           <div className="flex-1 min-w-0">

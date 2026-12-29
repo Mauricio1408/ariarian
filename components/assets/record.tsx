@@ -33,12 +33,12 @@ export function RecordRow({ icon: I, label, children, error, required, className
   icon: LucideIcon; label: string; children: React.ReactNode; error?: boolean; required?: boolean; className?: string; labelWidth?: number;
 }) {
   return (
-    <div className={cn("relative flex items-center gap-3 min-h-[50px] px-4 py-1.5", className)}>
+    <div className={cn("relative flex items-center gap-3 min-h-[50px] px-4 py-1.5 max-sm:flex-wrap max-sm:gap-y-0.5 max-sm:py-2.5", className)}>
       <I size={18} strokeWidth={1.6} className={cn("shrink-0", error ? "text-bad-text" : "text-ink-2")} />
-      <span className={cn("shrink-0 text-[14px]", error ? "text-bad-text" : "text-ink-2")} style={{ width: labelWidth }}>
+      <span className={cn("shrink-0 w-[var(--label-w)] max-sm:w-auto text-[14px]", error ? "text-bad-text" : "text-ink-2")} style={{ "--label-w": `${labelWidth}px` } as React.CSSProperties}>
         {label}{required && <span className="text-ink-3" aria-hidden> *</span>}
       </span>
-      <div className="relative flex-1 min-w-0 flex items-center">{children}</div>
+      <div className="relative flex-1 min-w-0 flex items-center max-sm:basis-full max-sm:pl-5">{children}</div>
     </div>
   );
 }

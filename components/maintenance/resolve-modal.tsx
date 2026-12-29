@@ -63,7 +63,7 @@ export function ResolveModal({ woId, onClose }: { woId: string | null; onClose: 
 
   return (
     <Modal open={!!wo} onClose={phase === "saving" ? () => {} : onClose} label={conflict ? "Refresh before resolving" : "Resolve issue"} shake={shake}
-      className={cn("rounded-[16px] p-6 max-w-[calc(100vw-48px)]", conflict ? "w-[960px]" : "w-[920px]")}>
+      className={cn("rounded-[16px] p-6 max-sm:p-5 max-w-[calc(100vw-48px)]", conflict ? "w-[960px]" : "w-[920px]")}>
       {wo && asset && (
         <div className="flex flex-col gap-5">
           <div className="flex items-start gap-4">
@@ -77,7 +77,7 @@ export function ResolveModal({ woId, onClose }: { woId: string | null; onClose: 
 
           <AnimatePresence mode="wait" initial={false}>
             {conflict ? (
-              <motion.div key="conflict" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="flex gap-5 items-start">
+              <motion.div key="conflict" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="flex max-md:flex-col gap-5 items-start max-md:items-stretch">
                 {/* Current record and recovery */}
                 <div className="flex-1 min-w-0 flex flex-col gap-4">
                   <AssetBeingResolved asset={asset} wo={wo} />
@@ -105,13 +105,13 @@ export function ResolveModal({ woId, onClose }: { woId: string | null; onClose: 
                     {note.trim() && <p className="text-[14px] text-ink italic leading-[1.4]">“{note.trim()}”</p>}
                     <p className="text-[14px] text-ink-2 leading-[1.4]">Your unsaved note will be kept for review when you refresh details. Review the current custodian before confirming again.</p>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <p className="flex-1 text-[12px] text-ink-2 leading-[1.4]">Confirm resolution is unavailable until details are refreshed.</p>
+                  <div className="flex items-center gap-4 max-sm:flex-wrap">
+                    <p className="flex-1 max-sm:basis-full text-[12px] text-ink-2 leading-[1.4]">Confirm resolution is unavailable until details are refreshed.</p>
                     <Button variant="record" size="rec" disabled className="disabled:opacity-40">Confirm resolution</Button>
                   </div>
                   <RecordDivider />
-                  <div className="flex items-center gap-3">
-                    <p className="flex-1 text-[12px] text-ink-2 leading-[1.4]">Discard removes your unsaved outcome and note.</p>
+                  <div className="flex items-center gap-3 max-sm:flex-wrap">
+                    <p className="flex-1 max-sm:basis-full text-[12px] text-ink-2 leading-[1.4]">Discard removes your unsaved outcome and note.</p>
                     <Button variant="record" size="rec" className="shadow-[0_0_10px_rgb(0_0_0/0.1)]" onClick={onClose}>Discard draft &amp; close</Button>
                   </div>
                 </div>
@@ -134,7 +134,7 @@ export function ResolveModal({ woId, onClose }: { woId: string | null; onClose: 
                 <AssetBeingResolved asset={asset} wo={wo} />
                 <div className="flex flex-col gap-3">
                   <p className="text-[14px] font-medium text-deep leading-[1.4]">Choose the new operational status</p>
-                  <div role="radiogroup" aria-label="New operational status" className="grid grid-cols-2 gap-4">
+                  <div role="radiogroup" aria-label="New operational status" className="grid grid-cols-2 max-sm:grid-cols-1 gap-4">
                     {(["storage", "service"] as const).map((k) => <Choice key={k} k={k} on={outcome === k} onPick={() => setOutcome(k)} />)}
                   </div>
                   <p className={cn("text-[12px] leading-[1.4]", shake > 0 && !outcome ? "text-bad-text font-medium" : "text-ink-2")}>
@@ -181,7 +181,7 @@ function Choice({ k, on, onPick }: { k: Outcome; on: boolean; onPick: () => void
       className={cn("rounded-[12px] border-2 overflow-hidden flex flex-col text-left cursor-pointer transition-colors duration-[120ms] focus-ring",
         on ? "bg-pick border-brand-500" : "bg-white border-n-300 hover:border-rule hover:bg-tint")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt="" draggable={false} className="block w-full h-[176px] object-cover select-none" />
+      <img src={image} alt="" draggable={false} className="block w-full h-[176px] max-sm:h-[120px] object-cover select-none" />
       <span className="flex items-start gap-2.5 px-4 py-3.5">
         <span className={cn("grid place-items-center size-[18px] mt-px rounded-full border-2 shrink-0", on ? "border-brand-700" : "border-radio")}>{on && <span className="size-2 rounded-full bg-brand-700" />}</span>
         <span className="min-w-0">

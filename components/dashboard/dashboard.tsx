@@ -162,13 +162,15 @@ function NeedsAttentionCard() {
                 <Link
                   href={item.href}
                   scroll={item.href.startsWith("/?") ? false : undefined}
-                  className="group flex items-center gap-3 px-5 h-[52px] hover:bg-tint group-last/row:rounded-b-[11px] focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]"
+                  className="group flex items-center gap-3 px-5 h-[52px] max-sm:h-[62px] hover:bg-tint group-last/row:rounded-b-[11px] focus-ring focus-visible:-outline-offset-2 transition-colors duration-[120ms]"
                 >
                   <span className={cn("size-7 rounded-lg grid place-items-center shrink-0", ATTENTION_TONE[item.tone])}>
                     <Icon size={16} />
                   </span>
-                  <span className="text-[14px] font-medium text-ink whitespace-nowrap shrink-0">{item.label}</span>
-                  <span className="text-[13px] text-ink-2 truncate min-w-0">{item.detail}</span>
+                  <span className="contents max-sm:flex max-sm:flex-col max-sm:min-w-0">
+                    <span className="text-[14px] font-medium text-ink whitespace-nowrap shrink-0">{item.label}</span>
+                    <span className="text-[13px] text-ink-2 truncate min-w-0">{item.detail}</span>
+                  </span>
                   <span className="ml-auto text-[14px] font-semibold text-ink tnum shrink-0">{item.count}</span>
                   <span className="hidden @[480px]:inline text-[13px] font-medium text-brand-700 shrink-0">{item.action}</span>
                   <ArrowRight size={14} className="text-brand-700 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-0.5" />
@@ -313,7 +315,7 @@ function HealthCard({ onOpen, tab, setTab }: { onOpen: (v: View) => void; tab: H
                   onMouseLeave={() => setStatusHover(null)}
                   onClick={() => router.push(`/assets?status=${a.key}`)}
                   className={cn(
-                    "w-full grid grid-cols-[120px_1fr_36px_42px] items-center gap-2 h-[34px] rounded-md px-1.5 -mx-1.5 cursor-pointer focus-ring transition-[opacity,background-color] duration-[120ms]",
+                    "w-full grid grid-cols-[1fr_36px_42px] sm:grid-cols-[120px_1fr_36px_42px] items-center gap-2 h-[34px] rounded-md px-1.5 -mx-1.5 cursor-pointer focus-ring transition-[opacity,background-color] duration-[120ms]",
                     statusHover && statusHover !== a.key && "opacity-45",
                     statusHover === a.key && "bg-tint",
                   )}
@@ -322,7 +324,7 @@ function HealthCard({ onOpen, tab, setTab }: { onOpen: (v: View) => void; tab: H
                     <span className="size-2.5 rounded-full shrink-0" style={{ background: a.color }} />
                     {a.key}
                   </span>
-                  <span className="t-b3 text-ink-2 text-left truncate min-w-0">
+                  <span className="t-b3 text-ink-2 text-left truncate min-w-0 max-sm:hidden">
                     {a.key === "Maintenance" ? `Triage ${tri}, in repair ${rep}` : a.desc}
                   </span>
                   <span className="t-b2 text-right tnum text-ink"><CountUp value={opCounts[a.key] ?? 0} /></span>

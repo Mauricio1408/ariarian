@@ -132,7 +132,7 @@ export function AssetFormModal({ open, asset, mode = asset ? "edit" : "add", onC
     <Modal open={open} onClose={onClose} label={view ? "View asset" : isNew ? "Add new asset" : "Edit asset"} shake={shake}
       className="w-[1040px] max-w-[calc(100vw-48px)] rounded-[24px] bg-[#f4f4f4] overflow-hidden flex flex-col">
       {/* Header */}
-      <header className="flex items-start gap-4 px-7 pt-6 pb-5 bg-white border-b border-line shrink-0">
+      <header className="flex items-start gap-4 max-sm:gap-3 px-7 max-sm:px-5 pt-6 pb-5 bg-white border-b border-line shrink-0">
         <div className="min-w-0">
           <p className="t-b3 text-ink-2 tnum">Asset registry · {d.id}</p>
           <h2 className="t-h4 mt-0.5 truncate">{view ? d.name : isNew ? "Add new asset" : `Edit ${asset?.name}`}</h2>
@@ -143,13 +143,13 @@ export function AssetFormModal({ open, asset, mode = asset ? "edit" : "add", onC
 
       {/* Body */}
       <div className="flex-1 overflow-y-auto scroll-slim">
-        <div className="grid grid-cols-[300px_1fr] gap-5 px-6 py-5 items-start">
+        <div className="grid grid-cols-[300px_1fr] max-lg:grid-cols-1 gap-5 px-6 max-sm:px-3 py-5 items-start">
           {/* Left — photo + value summary */}
-          <aside className="sticky top-5 space-y-4">
+          <aside className="sticky top-5 space-y-4 max-lg:static max-lg:space-y-0 max-lg:grid max-lg:grid-cols-2 max-sm:grid-cols-1 max-lg:gap-4 max-lg:items-start">
             <div
               onDragOver={(e) => { if (view) return; e.preventDefault(); setDropping(true); }} onDragLeave={() => setDropping(false)}
               onDrop={(e) => { if (view) return; e.preventDefault(); setDropping(false); takePhoto(e.dataTransfer.files?.[0]); }}
-              className={cn("group relative aspect-square rounded-[16px] overflow-hidden transition-shadow duration-200",
+              className={cn("group relative aspect-square max-lg:aspect-[16/10] rounded-[16px] overflow-hidden transition-shadow duration-200",
                 d.photo ? "bg-n-350" : cn("grid place-items-center", view ? categoryTone(d.category) : "bg-white border-2 border-dashed border-dash"),
                 dropping && "shadow-[0_0_0_3px_var(--color-brand-300)]")}>
               {d.photo ? (
@@ -166,7 +166,7 @@ export function AssetFormModal({ open, asset, mode = asset ? "edit" : "add", onC
               )}
               {d.photo && !view && (
                 <button type="button" onClick={() => file.current?.click()}
-                  className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/95 text-[13px] font-medium text-ink shadow-raised opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-[120ms] cursor-pointer">
+                  className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/95 text-[13px] font-medium text-ink shadow-raised opacity-0 pointer-coarse:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-[120ms] cursor-pointer">
                   <RefreshCw size={14} strokeWidth={2} /> Change photo
                 </button>
               )}
@@ -267,14 +267,14 @@ export function AssetFormModal({ open, asset, mode = asset ? "edit" : "add", onC
       </div>
 
       {/* Footer */}
-      <footer className="flex items-center gap-3 px-7 h-[68px] bg-white border-t border-line shrink-0">
+      <footer className="flex items-center gap-3 px-7 h-[68px] max-sm:h-auto max-sm:flex-wrap max-sm:px-5 max-sm:py-3 bg-white border-t border-line shrink-0">
         <AnimatePresence mode="wait" initial={false}>
           {missing.length ? (
-            <motion.p key="err" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="t-b2 text-bad-text truncate">
+            <motion.p key="err" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="t-b2 text-bad-text truncate max-sm:whitespace-normal">
               Add the {missing.join(", ").replace(/, ([^,]*)$/, " and $1")}.
             </motion.p>
           ) : (
-            <motion.p key="meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.state} className="flex items-center gap-2 t-b2 text-ink-2 truncate">
+            <motion.p key="meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.state} className="flex items-center gap-2 t-b2 text-ink-2 truncate max-sm:hidden">
               <F.date size={15} strokeWidth={1.75} />
               {isNew ? <>Logged to the audit trail as {me.name} · {longDate(AS_OF)}</> : <>Acquired {longDate(d.acquiredOn)}{d.lastAudit ? ` · last audit ${longDate(d.lastAudit)}` : ""}</>}
             </motion.p>

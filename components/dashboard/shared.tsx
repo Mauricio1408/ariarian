@@ -45,10 +45,10 @@ export function DashCard({ id, title, meta, control, onToggle, expandLabel, expa
         layout={id ? "position" : undefined}
         className={cn(
           "flex items-center",
-          expanded ? "gap-3 px-6 pt-6 pb-5 dash-b mx-0" : "min-h-[56px] px-5 gap-2.5 border-b border-line",
+          expanded ? "gap-3 px-6 pt-6 pb-5 max-sm:px-5 max-sm:pt-5 dash-b mx-0" : "min-h-[56px] px-5 gap-2.5 border-b border-line",
         )}
       >
-        <h2 className={expanded ? "t-h3 font-semibold text-ink shrink-0 text-balance" : "text-[16px] font-semibold text-ink shrink-0 text-balance"}>{title}</h2>
+        <h2 className={expanded ? "t-h3 font-semibold text-ink sm:shrink-0 text-balance" : "text-[16px] font-semibold text-ink shrink-0 text-balance"}>{title}</h2>
         {meta && <span className="text-[14px] text-ink-2 truncate min-w-0 tnum">{meta}</span>}
         {(control || onToggle) && (
           <div className="ml-auto flex items-center gap-1.5 shrink-0">

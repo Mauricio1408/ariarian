@@ -49,13 +49,13 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-6">
       <DashCard id="split" title="Agency Inventory Split" onToggle={onClose} expanded>
-        <div className="px-8 pt-6 pb-7">
-          <div className="flex justify-between t-b2 text-ink-2 mb-3"><span>{total} assets across {rows.length} agencies • ranked by count</span><span>As of {monthDay(AS_OF)}, 2026</span></div>
+        <div className="px-8 pt-6 pb-7 max-sm:px-5">
+          <div className="flex justify-between max-sm:flex-col t-b2 text-ink-2 mb-3"><span>{total} assets across {rows.length} agencies • ranked by count</span><span>As of {monthDay(AS_OF)}, 2026</span></div>
           <BarRows rows={rows.map(([k, n]) => ({ key: k, label: k, value: n, onClick: () => router.push(`/assets?agency=${k}`) }))} max={rows[0][1]} height={14} gap="gap-[14px]" showPct total={total} />
-          <p className="flex items-center gap-2 t-b2 text-ink-2 mt-6"><span className="size-2 rounded-full bg-brand-500" />DOST is the home agency; its institutes and partner departments hold assets under shared programmes.</p>
+          <p className="flex items-center gap-2 t-b2 text-ink-2 mt-6"><span className="size-2 rounded-full shrink-0 bg-brand-500" />DOST is the home agency; its institutes and partner departments hold assets under shared programmes.</p>
         </div>
       </DashCard>
-      <div className={cn("grid gap-[25px]", valuation ? "grid-cols-3" : "grid-cols-2")}>
+      <div className={cn("grid gap-[25px]", valuation ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
         <Sub i={0}>
           <h3 className="t-h5">Concentration</h3>
           <p className="t-b3 text-ink-2">How evenly assets are spread</p>
@@ -66,9 +66,9 @@ export function AgencyDrill({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           <ul className="mt-4 space-y-2 t-b2">
-            <li className="flex"><span className="size-2 rounded-full bg-brand-600 mt-1.5 mr-2.5" />{top3.map(([k]) => k).join(", ")}<span className="ml-auto text-ink-2 tnum">{top3n} assets</span></li>
-            <li className="flex"><span className="size-2 rounded-full bg-brand-400 mt-1.5 mr-2.5" />DOST (home agency)<span className="ml-auto text-ink-2 tnum">{dostN} assets</span></li>
-            <li className="flex"><span className="size-2 rounded-full bg-brand-200 mt-1.5 mr-2.5" />{rows.length - 4} other agencies<span className="ml-auto text-ink-2 tnum">{total - top3n - dostN} assets</span></li>
+            <li className="flex"><span className="size-2 rounded-full shrink-0 bg-brand-600 mt-1.5 mr-2.5" />{top3.map(([k]) => k).join(", ")}<span className="ml-auto pl-3 whitespace-nowrap text-ink-2 tnum">{top3n} assets</span></li>
+            <li className="flex"><span className="size-2 rounded-full shrink-0 bg-brand-400 mt-1.5 mr-2.5" />DOST (home agency)<span className="ml-auto text-ink-2 tnum">{dostN} assets</span></li>
+            <li className="flex"><span className="size-2 rounded-full shrink-0 bg-brand-200 mt-1.5 mr-2.5" />{rows.length - 4} other agencies<span className="ml-auto text-ink-2 tnum">{total - top3n - dostN} assets</span></li>
           </ul>
           <p className="t-b3 text-ink-2 mt-4">DOST holds {Math.round((dostN / total) * 100)}% of the assets it administers — most sit with partner departments.</p>
         </Sub>
@@ -155,16 +155,16 @@ export function HealthDrill({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-6">
       <DashCard id="health" title="Asset Health Status" onToggle={onClose} expanded>
-        <div className="flex items-center gap-16 px-10 py-10">
+        <div className="flex items-center gap-16 px-10 py-10 max-lg:flex-col max-lg:gap-8 max-sm:px-5 max-sm:py-6">
           <Donut size={360} stroke={44} hover={hover} onHover={setHover}
             slices={order.map((k) => ({ key: k, label: k, value: counts[k] ?? 0, color: HEALTH_COLOR[k], onClick: () => router.push(`/assets?condition=${k}`) }))}
             center={<div><p className="text-[64px] font-bold leading-none tnum"><CountUp value={hover ? counts[hover as PhysicalCondition] ?? 0 : total} /></p><p className="text-[18px] text-ink-2 mt-2">{hover ? hover.toLowerCase() : "assets"}</p><p className="t-b2 text-bad-text mt-1">{pct("Poor")}% in poor condition</p></div>} />
-          <div className="flex-1">
+          <div className="flex-1 max-lg:w-full">
             {order.map((k, i) => (
               <motion.button key={k} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={stagger(i, 0.06, 0.3)}
                 onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)} onClick={() => router.push(`/assets?condition=${k}`)}
                 className={cn("w-full text-left flex gap-3.5 rounded-lg px-2 py-2 -mx-2 cursor-pointer transition-[opacity,background-color] duration-[120ms]", hover && hover !== k && "opacity-45", hover === k && "bg-tint")}>
-                <span className="size-3.5 rounded-full mt-1.5" style={{ background: HEALTH_COLOR[k] }} />
+                <span className="size-3.5 rounded-full mt-1.5 shrink-0" style={{ background: HEALTH_COLOR[k] }} />
                 <span><span className="text-[20px] font-medium">{k}</span> <span className="t-b2 text-ink-2 ml-2">{counts[k] ?? 0} assets • {pct(k)}%</span><span className="block t-b2 text-ink-2 leading-tight">{HEALTH_COPY[k].desc}</span></span>
               </motion.button>
             ))}
@@ -175,7 +175,7 @@ export function HealthDrill({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </DashCard>
-      <div className="grid grid-cols-3 gap-[25px]">
+      <div className="grid lg:grid-cols-3 gap-[25px]">
         {cards.map((c, i) => {
           const cp = HEALTH_COPY[c.k];
           return (
@@ -229,10 +229,10 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-6">
       <DashCard id="attention" title="Attention Monitor" onToggle={onClose} expanded>
-        <div className="px-8 pt-8 pb-8">
-          <p className="flex items-baseline gap-3"><span className="text-[56px] font-bold leading-none tnum"><CountUp value={need} /></span><span className="text-[20px] text-ink-2">of {total} assets need attention — {Math.round((need / total) * 100)}% of the portfolio</span></p>
+        <div className="px-8 pt-8 pb-8 max-sm:px-5 max-sm:pt-6">
+          <p className="flex items-baseline gap-3 max-sm:flex-col max-sm:gap-1"><span className="text-[56px] font-bold leading-none tnum"><CountUp value={need} /></span><span className="text-[20px] text-ink-2">of {total} assets need attention — {Math.round((need / total) * 100)}% of the portfolio</span></p>
           <div className="mt-7 mb-6"><Stacked height={18} hover={hover} onHover={setHover} parts={ATTENTION.map((a) => ({ key: a.key, value: counts[a.key] ?? 0, color: a.color }))} /></div>
-          <div className="grid grid-cols-2 gap-x-14 gap-y-4">
+          <div className="grid sm:grid-cols-2 gap-x-14 gap-y-4">
             {ATTENTION.map((a, i) => (
               <motion.button key={a.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={stagger(i, 0.05, 0.3)}
                 onMouseEnter={() => setHover(a.key)} onMouseLeave={() => setHover(null)} onClick={() => router.push(`/assets?status=${a.key}`)}
@@ -246,7 +246,7 @@ export function AttentionDrill({ onClose }: { onClose: () => void }) {
           <Link href="/maintenance" className="group inline-flex items-center gap-1.5 t-b2 text-brand-600 mt-6 hover:text-brand-700">Open Maintenance Monitor <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" /></Link>
         </div>
       </DashCard>
-      <Sub i={0} className="grid grid-cols-[380px_1fr] gap-8 p-6">
+      <Sub i={0} className="grid lg:grid-cols-[380px_1fr] gap-8 p-6 max-sm:p-5 [&>*]:min-w-0">
         <div>
           <div className="flex items-center"><span className="size-3 rounded-full bg-bad-chart mr-2.5" /><span className="text-[20px] font-medium text-bad-text">Damaged</span><span className="ml-auto rounded-full bg-bad-soft/60 text-bad-text text-[13px] px-2.5 h-[26px] grid place-items-center">Highest priority</span></div>
           <p className="mt-2 flex items-baseline gap-3"><span className="text-[40px] font-bold leading-none tnum"><CountUp value={damaged.length} /></span><span className="t-b1 text-ink-2">assets • {Math.round((damaged.length / total) * 100)}% of portfolio</span></p>
@@ -299,17 +299,17 @@ export function WarrantyDrill({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-6">
       <DashCard id="warranty" title="Warranty Protection Coverage" onToggle={onClose} expanded>
-        <div className="px-8 pt-6 pb-7">
-          <div className="flex items-baseline gap-3"><span className="text-[40px] font-bold tnum"><CountUp value={w.covered} /></span><span className="text-[20px] text-ink-2">of {state.assets.length} assets under warranty • {w.expired} expired</span><span className="ml-auto t-b2 text-ink-2">{year ? <button className="text-brand-600 hover:underline cursor-pointer" onClick={() => setYear(null)}>Showing {year} · clear</button> : "Warranties expiring by year — click a bar to filter"}</span></div>
+        <div className="px-8 pt-6 pb-7 max-sm:px-5">
+          <div className="flex items-baseline gap-3 max-xl:flex-wrap max-sm:gap-y-1"><span className="text-[40px] font-bold tnum"><CountUp value={w.covered} /></span><span className="text-[20px] text-ink-2">of {state.assets.length} assets under warranty • {w.expired} expired</span><span className="ml-auto max-xl:ml-0 t-b2 text-ink-2">{year ? <button className="text-brand-600 hover:underline cursor-pointer" onClick={() => setYear(null)}>Showing {year} · clear</button> : "Warranties expiring by year — click a bar to filter"}</span></div>
           <div className="mt-6"><Columns bars={w.bars} highlight={2026} height={280} showYears barW={56} picked={year} onPick={(y) => { setYear(y); setPage(1); }} /></div>
-          <p className="flex items-center gap-2 t-b2 text-ink-2 mt-5"><span className="size-2 rounded-full bg-brand-500" />{w.bars[0].n} warranties lapse in 2026. Renewal requests should reach Procurement before Q4 to avoid uncovered repairs.</p>
+          <p className="flex items-center gap-2 t-b2 text-ink-2 mt-5"><span className="size-2 rounded-full shrink-0 bg-brand-500" />{w.bars[0].n} warranties lapse in 2026. Renewal requests should reach Procurement before Q4 to avoid uncovered repairs.</p>
         </div>
       </DashCard>
-      <Sub i={0} className="px-6 py-7">
+      <Sub i={0} className="px-6 py-7 max-sm:px-4">
         <h3 className="t-h3">Warranty Breakdown</h3>
         <p className="t-b1 text-ink-2 mt-1">Last Updated: March 14, 2026</p>
-        <div className="flex items-center gap-6 mt-6">
-          <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset name, serial, or tag" className="w-[440px]" />
+        <div className="flex items-center gap-6 mt-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-3">
+          <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by asset name, serial, or tag" className="w-full lg:w-[440px]" />
           <div className="ml-auto"><Pager page={page} pages={pages} onPage={setPage} /></div>
         </div>
         <TableScroll>

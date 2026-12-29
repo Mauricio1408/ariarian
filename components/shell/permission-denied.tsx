@@ -14,7 +14,7 @@ export function PermissionDenied({ what, compact }: { what: string; compact?: bo
   const [requested, setRequested] = useState(false);
   return (
     <motion.div initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={T.overlay}
-      className={compact ? "max-w-[520px] mx-auto text-center py-6" : "card-raised w-[560px] mx-auto px-12 py-12 text-center"}>
+      className={compact ? "max-w-[520px] mx-auto text-center py-6" : "card-raised w-[560px] max-w-full mx-auto px-12 max-sm:px-6 py-12 max-sm:py-9 text-center"}>
       <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={T.state}
         className="inline-grid place-items-center size-14 rounded-xl bg-warn-soft text-warn-text text-[22px] font-semibold">!</motion.span>
       <h2 className="text-[20px] font-semibold mt-4">{what} is restricted</h2>
@@ -23,7 +23,7 @@ export function PermissionDenied({ what, compact }: { what: string; compact?: bo
         bulk exports are limited to Administrative Officer V and above.
       </p>
       <p className="card-tinted t-b3 text-ink-2 px-4 py-3 mt-4">Need access? Ask your office administrator to raise your role, or request a one-off export.</p>
-      <div className="flex items-center justify-center gap-2.5 mt-5">
+      <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
         <Button variant="primary" onClick={() => router.push("/employees?employee=" + me.id)}>Back to my assets</Button>
         <Button variant="outline" disabled={requested} onClick={() => { setRequested(true); toast({ title: "Access requested", body: "Ramon Villanueva will review your request", tone: "good" }); }}>
           {requested ? "Request sent" : "Request access"}

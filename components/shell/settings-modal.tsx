@@ -46,15 +46,17 @@ export function SettingsModal() {
   };
 
   return (
-    <Modal open={settingsTab !== null} onClose={close} label="Settings" className="w-[1150px] h-[832px] flex overflow-hidden">
-      <nav className="w-[263px] shrink-0 border-r border-line bg-[#fbfcfd] flex flex-col px-5 pt-6 pb-5">
-        <h2 className="text-[20px] font-semibold mb-4">Settings</h2>
+    <Modal open={settingsTab !== null} onClose={close} label="Settings" className="w-[1150px] max-w-[calc(100vw-48px)] h-[832px] flex max-md:flex-col overflow-hidden">
+      <nav className="w-[263px] max-lg:w-[216px] shrink-0 border-r border-line bg-[#fbfcfd] flex flex-col px-5 pt-6 pb-5 max-md:w-full max-md:border-r-0 max-md:border-b max-md:pt-5 max-md:pb-3">
+        <h2 className="text-[20px] font-semibold mb-4 max-md:mb-2">Settings</h2>
+        {/* Phones: the tabs become one row that scrolls sideways. */}
+        <div className="md:contents max-md:flex max-md:gap-1 max-md:-mx-5 max-md:px-5 max-md:overflow-x-auto max-md:scroll-slim">
         {NAV.map((g) => (
-          <div key={g.group} className="mb-5">
-            <p className="t-l1 text-ink-2 mb-2">{g.group}</p>
+          <div key={g.group} className="mb-5 max-md:contents">
+            <p className="t-l1 text-ink-2 mb-2 max-md:hidden">{g.group}</p>
             {g.items.map((it) => (
               <button key={it} onClick={() => openSettings(it)}
-                className={cn("relative w-full text-left h-[38px] px-2.5 rounded-lg t-b2 cursor-pointer transition-colors duration-[120ms]",
+                className={cn("relative w-full max-md:w-auto max-md:shrink-0 max-md:whitespace-nowrap text-left h-[38px] px-2.5 rounded-lg t-b2 cursor-pointer transition-colors duration-[120ms]",
                   tab === it ? "text-brand-600 font-medium" : "text-ink hover:bg-tint")}>
                 {tab === it && <motion.span layoutId="settings-nav" transition={T.spring} className="absolute inset-0 rounded-lg bg-brand-100/70" />}
                 <span className="relative">{it}</span>
@@ -62,7 +64,8 @@ export function SettingsModal() {
             ))}
           </div>
         ))}
-        <div className="mt-auto flex items-center gap-3 p-4 rounded-xl border border-line bg-white">
+        </div>
+        <div className="max-md:hidden mt-auto flex items-center gap-3 p-4 rounded-xl border border-line bg-white">
           <Avatar src={me.avatar} name={me.name} size={36} />
           <div className="min-w-0 flex flex-col items-start gap-0.5">
             <p className="t-b2s leading-5 truncate max-w-full">{me.name}</p>
@@ -71,14 +74,14 @@ export function SettingsModal() {
         </div>
       </nav>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="flex items-center px-7 h-[70px] border-b border-line shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 max-md:min-h-0">
+        <header className="flex items-center px-7 max-md:px-5 h-[70px] max-md:h-[56px] border-b border-line shrink-0">
           <AnimatePresence mode="wait" initial={false}>
             <motion.h3 key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.state} className="text-[20px] font-semibold">{tab}</motion.h3>
           </AnimatePresence>
           <CloseButton onClick={close} className="ml-auto" />
         </header>
-        <div className="flex-1 overflow-y-auto scroll-slim px-7">
+        <div className="flex-1 overflow-y-auto scroll-slim px-7 max-md:px-5">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.swap} className="py-6">
               {restricted ? <div className="pt-16"><PermissionDenied what={tab} compact /></div>
@@ -91,7 +94,7 @@ export function SettingsModal() {
           </AnimatePresence>
         </div>
         {!restricted && (
-          <footer className="flex items-center gap-3 px-7 h-[72px] border-t border-line shrink-0">
+          <footer className="flex items-center gap-3 px-7 h-[72px] max-md:h-auto max-md:flex-wrap max-md:px-5 max-md:py-3 border-t border-line shrink-0">
             <AnimatePresence>{dirty && <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="flex items-center gap-2 t-b3 text-warn-text"><span className="size-1.5 rounded-full bg-warn-solid" />Unsaved changes</motion.span>}</AnimatePresence>
             <Button className="ml-auto" variant="outline" onClick={() => { setDraft(state.settings); close(); }}>Cancel</Button>
             <Button variant="primary" loading={saving} disabled={!dirty} onClick={save}>{tab === "Notifications" ? "Save preferences" : "Save changes"}</Button>
@@ -106,8 +109,8 @@ type TabProps = { draft: Settings; setDraft: (s: Settings) => void };
 
 function Row({ title, sub, children, last }: { title: string; sub?: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <div className={cn("flex items-center gap-6 py-4", !last && "border-b border-line")}>
-      <div className="flex-1"><p className="t-b2s">{title}</p>{sub && <p className="t-b3 text-ink-2 mt-0.5">{sub}</p>}</div>
+    <div className={cn("flex items-center gap-6 py-4 max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-3", !last && "border-b border-line")}>
+      <div className="flex-1 max-md:basis-[170px] min-w-0"><p className="t-b2s">{title}</p>{sub && <p className="t-b3 text-ink-2 mt-0.5">{sub}</p>}</div>
       {children}
     </div>
   );
@@ -130,7 +133,7 @@ function ProfileTab({ draft, setDraft }: TabProps) {
       </section>
       <section>
         <p className="text-[16px] font-medium mb-3">Personal information</p>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-x-4 gap-y-4">
           <Field label="Full name" value={p.name} onChange={set("name")} />
           <Field label="Work email" value={p.email} onChange={set("email")} />
           <Field label="Employee ID" value={me.id} readOnly />
@@ -155,7 +158,7 @@ function GeneralTab({ draft, setDraft }: TabProps) {
       <section>
         <p className="text-[16px] font-medium">Agency</p>
         <p className="t-b3 text-ink-2 mb-4">These values appear on printed labels, PAR/ICS forms and exports.</p>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-x-4 gap-y-4">
           <Field label="Agency name" defaultValue="Department of Science and Technology" />
           <Field label="Currency" defaultValue="Philippine Peso (₱)" />
           <Field label="Short name" defaultValue="DOST" />
@@ -211,7 +214,7 @@ function NotifTab({ draft, setDraft }: TabProps) {
 function CategoriesTab() {
   const { state } = useStore();
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
       {ASSET_CATEGORY.map((c, i) => {
         const items = state.assets.filter((a) => a.category === c);
         return (

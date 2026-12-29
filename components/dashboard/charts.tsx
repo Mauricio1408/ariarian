@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useMedia } from "@/lib/use-media";
 import { CountUp } from "@/components/ui/primitives";
 import { EASE, T } from "@/components/ui/motion";
 
@@ -67,8 +68,8 @@ export function Donut({ slices, size = 210, stroke = 22, center, hover, onHover 
   const gap = 0.045;
   const starts = slices.reduce<number[]>((acc, s, i) => [...acc, i === 0 ? -Math.PI / 2 + gap / 2 : acc[i - 1] + (slices[i - 1].value / total) * Math.PI * 2], []);
   return (
-    <div className="relative" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="overflow-visible">
+    <div className="relative shrink-0 max-w-full aspect-square" style={{ width: size }}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="block size-full overflow-visible">
         {slices.map((s, i) => {
           const span = (s.value / total) * Math.PI * 2;
           const d = arc(c, c, r, starts[i], starts[i] + Math.max(0.001, span - gap));
@@ -119,7 +120,7 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
           <span key={t} className="absolute right-0 t-b3 text-ink-2 tnum -translate-y-1/2" style={{ top: height - (t / max) * height }}>{t}</span>
         ))}
       </div>
-      <div className="relative flex-1">
+      <div className="relative flex-1 min-w-0">
         {ticks.slice(1).map((t) => (
           <span key={t} className="absolute left-0 right-0 border-t border-dashed border-line" style={{ top: height - (t / max) * height }} />
         ))}
@@ -133,7 +134,7 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
                   {b.n}
                 </motion.span>
                 <motion.span className="rounded-t-[6px] origin-bottom"
-                  style={{ width: barW, height: (b.n / max) * height, background: b.year === highlight ? "var(--color-brand-500)" : "var(--color-brand-300)" }}
+                  style={{ width: barW, maxWidth: "76%", height: (b.n / max) * height, background: b.year === highlight ? "var(--color-brand-500)" : "var(--color-brand-300)" }}
                   initial={{ scaleY: 0 }} animate={{ scaleY: 1, opacity: dim ? 0.4 : 1, filter: on ? "brightness(0.92)" : "brightness(1)" }}
                   transition={{ scaleY: { duration: 0.7, ease: EASE, delay: 0.2 + i * 0.06 }, opacity: T.state }} />
                 <AnimatePresence>
@@ -150,12 +151,12 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
               <button key={b.year} type="button"
                 aria-label={`${b.n} ${b.n === 1 ? "warranty lapses" : "warranties lapse"} in ${b.year}`}
                 onMouseEnter={() => setHover(b.year)} onClick={() => onPick(picked === b.year ? null : b.year)}
-                className="relative flex flex-col items-center justify-end h-full cursor-pointer rounded-sm focus-ring" style={{ width: barW + 24 }}>
+                className="relative flex flex-col items-center justify-end h-full cursor-pointer rounded-sm focus-ring" style={{ width: barW + 24, minWidth: 0 }}>
                 {content}
               </button>
             ) : (
               <div key={b.year} onMouseEnter={() => setHover(b.year)}
-                className="relative flex flex-col items-center justify-end h-full" style={{ width: barW + 24 }}>
+                className="relative flex flex-col items-center justify-end h-full" style={{ width: barW + 24, minWidth: 0 }}>
                 {content}
               </div>
             );
@@ -164,7 +165,7 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
         {showYears && (
           <div className="flex justify-between px-2 mt-3">
             {bars.map((b) => (
-              <span key={b.year} className={cn("t-b2 text-center tnum", b.year === highlight ? "text-brand-600" : "text-ink-2")} style={{ width: barW + 24 }}>{b.year}</span>
+              <span key={b.year} className={cn("t-b2 text-center tnum", b.year === highlight ? "text-brand-600" : "text-ink-2")} style={{ width: barW + 24, minWidth: 0 }}>{b.year}</span>
             ))}
           </div>
         )}
@@ -174,12 +175,15 @@ export function Columns({ bars, max = 16, height = 130, highlight, onPick, picke
 }
 
 /* ── Line chart (Portfolio value over time) ───────────────────── */
-export function LineChart({ series, years, width = 640, height = 230, colors, format, area = false }: {
+export function LineChart({ series, years, width: wide = 640, height: tall = 230, colors, format, area = false }: {
   series: { key: string; label: string; values: number[] }[]; years: number[]; width?: number; height?: number; colors: string[]; format: (n: number) => string; area?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  // The drawing scales with its card, so phones get a smaller canvas to keep the labels readable.
+  const phone = useMedia("(max-width: 639px)");
+  const width = phone ? 340 : wide, height = phone ? 200 : tall;
   const max = 16_000_000;
-  const padL = 56, padB = 28, w = width - padL, h = height - padB;
+  const padL = phone ? 44 : 56, padB = 28, w = width - padL, h = height - padB;
   const span = Math.max(1, years.length - 1);
   const x = (i: number) => padL + (i / span) * w;
   const y = (v: number) => h - (v / max) * h;

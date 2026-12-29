@@ -29,7 +29,7 @@ export default function FinancialReportsPage() {
   const { state } = useStore();
   return (
     <Page crumb="Financial Reports" icon={state.role === "custodian" ? Box : Coins}>
-      {state.role === "custodian" ? <div className="min-h-[calc(100vh-200px)] grid place-items-center"><PermissionDenied what="Financial Reports" /></div> : <Reports />}
+      {state.role === "custodian" ? <div className="min-h-[calc(100vh-200px)] grid grid-cols-1 place-items-center"><PermissionDenied what="Financial Reports" /></div> : <Reports />}
     </Page>
   );
 }
@@ -64,7 +64,7 @@ function Reports() {
   return (
     <>
       <PageTitle title="Financial Reports" sub="Asset Valuation, Lifecycle Budgeting, and Investment Analysis." />
-      <div className="flex items-center gap-2 -mt-2 mb-5">
+      <div className="flex items-center gap-2 -mt-2 mb-5 max-xl:flex-wrap">
         <Chip icon={F.type} label="Category" value={cat} open={menu === "cat"} onToggle={() => setMenu(menu === "cat" ? null : "cat")}>
           <CategoryPopup withAll open={menu === "cat"} onClose={() => setMenu(null)} value={cat as AssetCategory | "All"} onPick={setCat} />
         </Chip>
@@ -96,18 +96,18 @@ function Reports() {
           assets.map((a) => [a.id, a.name, a.category, a.department, a.office, a.acquiredOn, a.cost, Math.round(accumulated(a)), Math.round(bookValue(a))]), fmt)} /></div>
       </div>
 
-      <div className="grid grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 max-sm:gap-3">
         <KpiCard i={0} label="Acquisition Cost" tone="brand" value={<CountUp value={f.total} format={phpShort} />} delta={<>▲ {phpShort(quarter)} this quarter</>} />
         <KpiCard i={1} label="Book Value" tone="good" value={<CountUp value={f.book} format={phpShort} />} delta={`${Math.round((f.book / (f.total || 1)) * 100)}% of acquisition cost`} />
         <KpiCard i={2} label="TCO (Ownership)" tone="warn" value={<CountUp value={tco} format={phpShort} />} delta={`incl. ${php(ytd)} repairs YTD`} />
         <KpiCard i={3} label="Monthly Depreciation" tone="bad" value={<CountUp value={f.monthly} format={phpShort} />} delta={`${php(f.accumulated)} to date`} />
       </div>
 
-      <div className="grid grid-cols-[715px_1fr] gap-5 mt-5">
+      <div className="grid xl:grid-cols-[715px_1fr] gap-5 mt-5">
         <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={stagger(0, 0, 0.15)} className="card-raised px-5 pt-5 pb-4">
-          <div className="flex items-start">
+          <div className="flex items-start max-sm:flex-col max-sm:gap-3">
             <div><h2 className="text-[20px] font-medium leading-none">Portfolio Value Over Time</h2><p className="t-b2 text-ink-2">Cumulative acquisition cost vs. net book value, {years[0]}–2026</p></div>
-            <div className="ml-auto seg" role="group" aria-label="Time range">
+            <div className="sm:ml-auto seg" role="group" aria-label="Time range">
               {(["1Y", "3Y", "5Y", "All"] as Range[]).map((r) => (
                 <button key={r} type="button" aria-pressed={range === r} data-on={range === r ? "true" : undefined} onClick={() => setRange(r)}
                   className="seg-item cursor-pointer focus-ring transition-colors duration-[120ms]">
@@ -133,7 +133,7 @@ function Reports() {
         </motion.section>
       </div>
 
-      <div className="grid grid-cols-2 gap-5 mt-5">
+      <div className="grid lg:grid-cols-2 gap-5 mt-5">
         <ValueBars i={2} title="Value by Category" sub={`Acquisition cost across ${assets.length} ${assets.length === 1 ? "asset" : "assets"}`} rows={byCat} onPick={(c) => setCat(cat === c ? "All" : c)} active={cat} />
         <ValueBars i={3} title="Value by Office" sub="Where the portfolio is held" rows={byOffice} onPick={(o) => setOffice(office === o ? "All" : o)} active={office} total={f.total} />
       </div>
@@ -165,9 +165,9 @@ function ValueBars({ title, sub, rows, i, onPick, active, total }: { title: stri
         {rows.length === 0 && <p className="t-b2 text-ink-2 py-6">No assets in this filter.</p>}
         {rows.map(([k, v], j) => (
           <button key={k} onClick={() => onPick(k)}
-            className={cn("w-full grid grid-cols-[150px_1fr_110px] items-center gap-4 h-8 rounded-md px-1.5 -mx-1.5 cursor-pointer transition-colors", active === k ? "bg-brand-50" : "hover:bg-tint")}>
+            className={cn("w-full grid grid-cols-[1fr_auto] sm:grid-cols-[150px_1fr_110px] items-center gap-x-4 gap-y-1 h-auto py-1.5 sm:py-0 sm:h-8 rounded-md px-1.5 -mx-1.5 cursor-pointer transition-colors", active === k ? "bg-brand-50" : "hover:bg-tint")}>
             <span className="t-b2 text-left truncate">{k}</span>
-            <span className="h-2.5 rounded-full bg-brand-100 overflow-hidden"><motion.span className="block h-full rounded-full bg-brand-500" initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8, ease: EASE, delay: 0.3 + j * 0.05 }} /></span>
+            <span className="h-2.5 rounded-full bg-brand-100 overflow-hidden max-sm:order-last max-sm:col-span-2"><motion.span className="block h-full rounded-full bg-brand-500" initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8, ease: EASE, delay: 0.3 + j * 0.05 }} /></span>
             <span className="t-b2 text-right tnum"><CountUp value={v} format={php} /></span>
           </button>
         ))}

@@ -48,27 +48,27 @@ export function WorkOrderModal({ open, editing, presetAsset, onClose }: { open: 
   };
 
   return (
-    <Modal open={open} onClose={onClose} label="Work order" shake={shake} className="w-[640px]">
-      <header className="flex items-center px-8 h-[72px] border-b border-line">
+    <Modal open={open} onClose={onClose} label="Work order" shake={shake} className="w-[640px] max-w-[calc(100vw-48px)]">
+      <header className="flex items-center px-8 max-sm:px-5 h-[72px] border-b border-line">
         <div><h2 className="text-[20px] font-semibold">{editing ? `Edit ${editing.id}` : "New work order"}</h2><p className="t-b3 text-ink-2">Lands in Reported, awaiting triage</p></div>
         <CloseButton onClick={onClose} className="ml-auto" />
       </header>
-      <div className="px-8 py-6 space-y-5">
+      <div className="px-8 max-sm:px-5 py-6 space-y-5">
         <div>
           <p className="t-b2 text-ink-2 mb-1.5">Asset</p>
           <AnimatePresence mode="wait" initial={false}>
             {picked ? (
               <motion.div key="picked" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={T.state} className="flex items-center gap-3 rounded-lg border border-brand-300 bg-brand-50 px-3 py-2.5">
                 <Thumb src={picked.photo} category={picked.category} size={36} />
-                <span><span className="block t-b2s">{picked.name}</span><span className="block t-b3 text-ink-2">{picked.serial} • {picked.operational}</span></span>
+                <span className="min-w-0"><span className="block t-b2s">{picked.name}</span><span className="block t-b3 text-ink-2">{picked.serial} • {picked.operational}</span></span>
                 <button onClick={() => setAssetId(null)} className="ml-auto t-b3 text-brand-600 hover:underline cursor-pointer">Change</button>
               </motion.div>
             ) : (
               <motion.div key="search" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={T.state}>
                 <div className={cn("flex items-center gap-2 h-10 rounded-md border px-3 focus-within:border-brand-500", err ? "border-bad-text" : "border-line")}>
-                  <Search size={16} className="text-ink-3" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search assets by name or serial" className="flex-1 outline-none text-[15px]" />
+                  <Search size={16} className="text-ink-3" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search assets by name or serial" className="flex-1 min-w-0 outline-none text-[15px]" />
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                <div className="mt-2 grid grid-cols-2 max-sm:grid-cols-1 gap-1.5">
                   {matches.map((a) => (
                     <button key={a.id} onClick={() => setAssetId(a.id)} className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-tint cursor-pointer transition-colors">
                       <Thumb src={a.photo} category={a.category} size={26} /><span className="min-w-0"><span className="block t-b2 truncate">{a.name}</span><span className="block t-b3 text-ink-2">{a.serial}</span></span>
@@ -91,7 +91,7 @@ export function WorkOrderModal({ open, editing, presetAsset, onClose }: { open: 
           </div>
         </div>
         <div className={cn(err && !summary.trim() && "[&_input]:border-bad-text")}><Field label="What's wrong?" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="e.g. Fan grinding noise, shuts down under load" /></div>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 max-sm:grid-cols-1 gap-4">
           <div>
             <p className="t-b2 text-ink-2 mb-1.5">Priority</p>
             <div className="relative flex h-10 rounded-md bg-tint p-1">
@@ -107,7 +107,7 @@ export function WorkOrderModal({ open, editing, presetAsset, onClose }: { open: 
         </div>
         {err && <p className="t-b3 text-bad-text">Pick an asset and describe the problem.</p>}
       </div>
-      <footer className="flex justify-end gap-3 px-8 h-[72px] items-center border-t border-line">
+      <footer className="flex justify-end gap-3 px-8 max-sm:px-5 h-[72px] items-center border-t border-line">
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="primary" loading={saving} onClick={save}>{editing ? "Save changes" : "Create work order"}</Button>
       </footer>
