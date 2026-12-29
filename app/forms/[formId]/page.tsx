@@ -46,7 +46,7 @@ export default function FormPage() {
 
 
   return (
-    <div className="min-h-screen bg-[#e9edf0] py-8">
+    <div className="min-h-screen bg-[#e9edf0] py-8 print:min-h-0 print:bg-white print:py-0">
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={T.page} className="no-print w-full max-w-[794px] max-[850px]:px-4 mx-auto flex items-center gap-3 max-sm:flex-wrap mb-5">
         <Button icon={ArrowLeft} onClick={() => router.back()}>Back</Button>
         <div className="ml-2 max-sm:ml-0 max-sm:order-last max-sm:basis-full"><p className="t-b2s">{par ? "Property Acknowledgement Receipt" : "Inventory Custodian Slip"}</p><p className="t-b3 text-ink-2">{form.id} • {items.length} item{items.length > 1 ? "s" : ""} • {emp.name}</p></div>
@@ -60,7 +60,7 @@ export default function FormPage() {
       <div className="max-[850px]:overflow-x-auto max-[850px]:px-4 print:overflow-visible! print:px-0!">
       <motion.article key={form.id} initial={{ opacity: 0, y: 40, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.6, ease: EASE }}
         style={{ transformPerspective: 1600 }}
-        className="w-[794px] min-h-[1123px] mx-auto bg-white shadow-overlay px-14 pt-14 pb-10 text-ink print:shadow-none print:w-full">
+        className="w-[794px] min-h-[1123px] mx-auto bg-white shadow-overlay px-14 pt-14 pb-10 text-ink print:shadow-none print:w-full print:min-h-0">
         <header className="text-center">
           <p className="text-[12px] text-ink-2">Republic of the Philippines</p>
           <p className="text-[14px] font-semibold mt-1">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p>
